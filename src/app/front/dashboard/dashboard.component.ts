@@ -60,135 +60,135 @@ export class DashboardComponent {
   toggleTheme(): void {
     this.isDarkTheme = !this.isDarkTheme;
     document.documentElement.setAttribute(
-      'data-bs-theme',
+      'data-theme',
       this.isDarkTheme ? 'dark' : 'light'
     );
   }
 
-  // --- Données dynamiques (à remplacer plus tard par un appel API/service) ---
+  // --- Données dynamiques (contexte bancaire Attijari) ---
 
   metrics: Metric[] = [
     {
-      label: 'Revenue',
-      value: '$48,240',
-      icon: 'bi-currency-dollar',
+      label: 'Transactions',
+      value: '124 580',
+      icon: 'bi-arrow-left-right',
       variant: 'primary',
-      change: '+12.5%',
+      change: '+14.3%',
       changeClass: 'text-success',
-      note: 'from last month'
+      note: 'ce mois-ci'
     },
     {
-      label: 'Orders',
-      value: '1,284',
-      icon: 'bi-bag-check',
+      label: 'Demandes traitées',
+      value: '3 240',
+      icon: 'bi-file-check',
       variant: 'success',
-      change: '+8.2%',
+      change: '+9.7%',
       changeClass: 'text-success',
-      note: 'new orders'
+      note: 'dossiers validés'
     },
     {
-      label: 'Customers',
-      value: '8,742',
+      label: 'Clients actifs',
+      value: '52 100',
       icon: 'bi-people',
       variant: 'warning',
-      change: '+5.1%',
+      change: '+3.2%',
       changeClass: 'text-success',
-      note: 'active users'
+      note: 'comptes actifs'
     },
     {
-      label: 'Tickets',
-      value: '36',
-      icon: 'bi-life-preserver',
+      label: 'Alertes',
+      value: '18',
+      icon: 'bi-exclamation-triangle',
       variant: 'danger',
-      change: '3 urgent',
+      change: '4 urgentes',
       changeClass: 'text-danger',
-      note: 'need review'
+      note: 'à traiter'
     }
   ];
 
   chartBars: ChartBar[] = [
     { month: 'Jan', heightClass: 'bar-42' },
-    { month: 'Feb', heightClass: 'bar-58' },
+    { month: 'Fév', heightClass: 'bar-58' },
     { month: 'Mar', heightClass: 'bar-51' },
-    { month: 'Apr', heightClass: 'bar-72' },
-    { month: 'May', heightClass: 'bar-66' },
+    { month: 'Avr', heightClass: 'bar-72' },
+    { month: 'Mai', heightClass: 'bar-66' },
     { month: 'Jun', heightClass: 'bar-83' }
   ];
 
   activity: ActivityItem[] = [
     {
-      dotClass: 'bg-primary',
-      title: 'New campaign launched',
-      description: 'Marketing team published the May offer.'
+      dotClass: 'bg-danger',
+      title: 'Virement international validé',
+      description: 'Dossier #VIR-20240703 approuvé par le responsable compliance.'
     },
     {
       dotClass: 'bg-success',
-      title: 'Payment batch cleared',
-      description: '246 invoices were processed successfully.'
+      title: 'Lot de virements traité',
+      description: '346 ordres de virement exécutés avec succès.'
     },
     {
       dotClass: 'bg-warning',
-      title: 'Support queue rising',
-      description: 'Average first response time is 18 minutes.'
+      title: 'Mise à jour KYC requise',
+      description: '23 clients nécessitent une vérification de documents.'
     }
   ];
 
   notifications = [
-    { title: 'New user registered', time: '4 minutes ago', link: '/users' },
-    { title: 'Revenue target reached', time: '32 minutes ago', link: '/charts' },
-    { title: 'Security review completed', time: '1 hour ago', link: '/settings' }
+    { title: 'Nouvel utilisateur enregistré', time: 'il y a 4 minutes', link: '/users' },
+    { title: 'Objectif mensuel atteint', time: 'il y a 32 minutes', link: '/charts' },
+    { title: 'Revue de sécurité complétée', time: 'il y a 1 heure', link: '/settings' }
   ];
 
   recentUsers: RecentUser[] = [
     {
-      name: 'Sarah Ahmed',
-      email: 'sarah@example.com',
-      avatar: 'assets/images/avatar/avatar-1.jpg',
-      role: 'Admin',
-      team: 'Operations',
+      name: 'Sarah El Amrani',
+      email: 'sarah.elamrani@attijari.ma',
+      avatar: 'images/avatar/avatar-1.jpg',
+      role: 'Administrateur',
+      team: 'Opérations',
       status: 'Active',
       statusBadgeClass: 'text-bg-success',
-      joined: 'Jan 12, 2026'
+      joined: '12 Jan 2026'
     },
     {
-      name: 'Rafi Khan',
-      email: 'rafi@example.com',
-      avatar: 'assets/images/avatar/avatar-2.jpg',
-      role: 'Manager',
-      team: 'Sales',
+      name: 'Rachid Benali',
+      email: 'r.benali@attijari.ma',
+      avatar: 'images/avatar/avatar-2.jpg',
+      role: 'Responsable',
+      team: 'Crédit',
       status: 'Active',
       statusBadgeClass: 'text-bg-success',
-      joined: 'Feb 03, 2026'
+      joined: '03 Fév 2026'
     },
     {
-      name: 'Nadia Islam',
-      email: 'nadia@example.com',
-      avatar: 'assets/images/avatar/avatar-3.jpg',
-      role: 'Editor',
-      team: 'Content',
+      name: 'Nadia Filali',
+      email: 'n.filali@attijari.ma',
+      avatar: 'images/avatar/avatar-3.jpg',
+      role: 'Analyste',
+      team: 'Risk',
       status: 'Pending',
       statusBadgeClass: 'text-bg-warning',
-      joined: 'Mar 18, 2026'
+      joined: '18 Mar 2026'
     },
     {
-      name: 'Mina Torres',
-      email: 'mina@example.com',
-      avatar: 'assets/images/avatar/avatar-4.jpg',
-      role: 'Viewer',
+      name: 'Karim Tazi',
+      email: 'k.tazi@attijari.ma',
+      avatar: 'images/avatar/avatar-4.jpg',
+      role: 'Consultant',
       team: 'Finance',
       status: 'Suspended',
       statusBadgeClass: 'text-bg-secondary',
-      joined: 'Apr 07, 2026'
+      joined: '07 Avr 2026'
     },
     {
-      name: 'Jon Oliver',
-      email: 'jon@example.com',
-      avatar: 'assets/images/avatar/avatar-5.jpg',
-      role: 'Analyst',
-      team: 'Data',
+      name: 'Imane Berrada',
+      email: 'i.berrada@attijari.ma',
+      avatar: 'images/avatar/avatar-5.jpg',
+      role: 'Auditeur',
+      team: 'Conformité',
       status: 'Active',
       statusBadgeClass: 'text-bg-success',
-      joined: 'Apr 22, 2026'
+      joined: '22 Avr 2026'
     }
   ];
 

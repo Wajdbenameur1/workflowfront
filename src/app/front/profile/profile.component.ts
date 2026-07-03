@@ -16,7 +16,7 @@ export class ProfileComponent implements OnInit {
     email: 'admin@example.com',
     department: 'Product Ops',
     timezone: 'Asia/Dhaka',
-    avatar: 'assets/images/avatar/avatar.jpg'
+    avatar: 'images/avatar/avatar.jpg'
   };
 
   notifications = [
