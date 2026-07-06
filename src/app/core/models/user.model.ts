@@ -9,6 +9,7 @@ export interface User {
   nom: string;
   prenom: string;
   post: string;
+  email: string;
   role: RoleType;
 }
 
@@ -16,5 +17,7 @@ export interface CreateUserRequest {
   nom: string;
   prenom: string;
   post: string;
+  email: string;
+  password: string;
   role: RoleType;
 }

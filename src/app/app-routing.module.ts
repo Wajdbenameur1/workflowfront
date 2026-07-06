@@ -1,23 +1,84 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { DashboardComponent } from './front/dashboard/dashboard.component';
+
 import { LoginComponent } from './auth/login/login.component';
 import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
-import { ProfileComponent } from './front/profile/profile.component';
-import { AddUserComponent } from './back/add-user/add-user.component';
-import { UserDetailsComponent } from './back/user-details/user-details.component';
-import { UsersComponent } from './back/users/users.component';
+
+import { AdminVerifDashboardComponent } from './back/adminVerif/dashboard/dashboard.component';
+import { AdminVerifProfileComponent } from './back/adminVerif/profile/profile.component';
+import { AddUserComponent } from './back/adminVerif/add-user/add-user.component';
+import { UsersComponent } from './back/adminVerif/users/users.component';
+import { UserDetailsComponent } from './back/adminVerif/user-details/user-details.component';
+
+import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
+import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
+
+import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard/dashboard.component';
+import { ProfileMetierProfileComponent } from './front/ProfileMetier/profile/profile.component';
+
+import { ValidateurStructureDashboardComponent } from './front/ValidateurStructure/dashboard/dashboard.component';
+import { ValidateurStructureProfileComponent } from './front/ValidateurStructure/profile/profile.component';
+
+import { AuthGuard } from './core/guards/auth.guard';
+import { RoleGuard } from './core/guards/role.guard';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'dashboard', component: DashboardComponent },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
-  {path:'profile',component:ProfileComponent},
-  {path:'add-user',component:AddUserComponent},
-  {path:'user-details',component:UserDetailsComponent},
-  {path:'users',component:UsersComponent},
 
+  // ── Admin Vérificateur ──────────────────────────────────────────
+  {
+    path: 'adminVerif',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN_VERIFICATEUR'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard',  component: AdminVerifDashboardComponent },
+      { path: 'profile',    component: AdminVerifProfileComponent },
+      { path: 'add-user',   component: AddUserComponent },
+      { path: 'users',      component: UsersComponent },
+      { path: 'users/:id',  component: UserDetailsComponent },
+    ]
+  },
+
+  // ── Admin Approbateur ───────────────────────────────────────────
+  {
+    path: 'adminApprob',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN_APPROBATEUR'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: AdminApprobDashboardComponent },
+      { path: 'profile',   component: AdminApprobProfileComponent },
+    ]
+  },
+
+  // ── Profil Métier ───────────────────────────────────────────────
+  {
+    path: 'profilMetier',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['PROFIL_METIER'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: ProfileMetierDashboardComponent },
+      { path: 'profile',   component: ProfileMetierProfileComponent },
+    ]
+  },
+
+  // ── Validateur Structure ────────────────────────────────────────
+  {
+    path: 'validateurStructure',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['VALIDATEUR_STRUCTURE'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: ValidateurStructureDashboardComponent },
+      { path: 'profile',   component: ValidateurStructureProfileComponent },
+    ]
+  },
+
+  { path: '**', redirectTo: 'login' },
 ];
 
 @NgModule({

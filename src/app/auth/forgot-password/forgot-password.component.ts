@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -7,55 +8,47 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   styleUrls: ['./forgot-password.component.css']
 })
 export class ForgotPasswordComponent {
-  forgotForm: FormGroup;
-  submitted = false;
-  isLoading = false;
-  linkSent = false;
-  forgotError = '';
+  private fb   = inject(FormBuilder);
+  private auth = inject(AuthService);
 
-  isDarkTheme = false;
+  forgotForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]]
+  });
 
-  constructor(private fb: FormBuilder) {
-    this.forgotForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
-    });
-  }
+  submitted         = false;
+  isLoading         = false;
+  isDarkTheme       = false;
+  forgotError       = '';
+  successMessage    = '';
+  temporaryPassword = '';
 
   toggleTheme(): void {
     this.isDarkTheme = !this.isDarkTheme;
-    document.documentElement.setAttribute(
-      'data-bs-theme',
-      this.isDarkTheme ? 'dark' : 'light'
-    );
+    document.documentElement.setAttribute('data-theme', this.isDarkTheme ? 'dark' : 'light');
   }
 
   onSubmit(): void {
-    this.submitted = true;
-    this.forgotError = '';
-    this.linkSent = false;
+    this.submitted      = true;
+    this.forgotError    = '';
+    this.successMessage = '';
+    this.temporaryPassword = '';
 
-    if (this.forgotForm.invalid) {
-      return;
-    }
+    if (this.forgotForm.invalid) return;
 
     this.isLoading = true;
 
-    // TODO: remplacez ce bloc par l'appel à votre service d'authentification, ex :
-    // this.authService.sendResetLink(this.forgotForm.value.email).subscribe({
-    //   next: () => {
-    //     this.linkSent = true;
-    //     this.isLoading = false;
-    //   },
-    //   error: () => {
-    //     this.forgotError = "Impossible d'envoyer le lien. Réessayez.";
-    //     this.isLoading = false;
-    //   }
-    // });
-
-    setTimeout(() => {
-      console.log('Reset link requested for:', this.forgotForm.value.email);
-      this.linkSent = true;
-      this.isLoading = false;
-    }, 800);
+    this.auth.forgotPassword(this.forgotForm.value.email).subscribe({
+      next: (res) => {
+        this.isLoading         = false;
+        this.successMessage    = res.message;
+        this.temporaryPassword = res.temporaryPassword;
+        this.forgotForm.reset();
+        this.submitted = false;
+      },
+      error: (err) => {
+        this.isLoading   = false;
+        this.forgotError = err.error ?? 'Erreur lors de la réinitialisation.';
+      }
+    });
   }
 }
