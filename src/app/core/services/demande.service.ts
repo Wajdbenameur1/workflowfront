@@ -19,6 +19,11 @@ export class DemandeService {
     return this.http.get<DemandeDto[]>(`${this.apiUrl}/user/${userId}`);
   }
 
+  /** Charge les segments avec leur sous-segment pour la sélection dans un marché */
+  getSegmentsWithSousSegment(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.refUrl}/segments`);
+  }
+
   /** Charge les types distincts d'attributs existants en base */
   getAttributTypes(): Observable<string[]> {
     return this.http.get<string[]>(`${this.refUrl}/attribut-types`);

@@ -8,7 +8,10 @@ export interface CreateDemandeRequest {
   partieId: number | null;
   userId: number;
   formData: Record<string, string> | null;
-  attributs: { nom: string; type: string }[] | null;  // pour table uniquement
+  attributs: { nom: string; type: string }[] | null;
+  sousSegments: { code: string; libelle: string }[] | null;
+  segmentIds: number[] | null;
+  nouveauxSegments: { code: string; libelle: string; sousCode: string; sousLibelle: string }[] | null;
 }
 
 export interface DemandeDto {

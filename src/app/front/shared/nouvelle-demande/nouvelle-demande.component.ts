@@ -37,7 +37,9 @@ export class NouvelleDemandComponent {
   selectedItemId: number        | null = null;
 
   referentielItems: ReferentielItem[] = [];
-  attributTypes: string[] = [];  // types chargés depuis la BDD
+  attributTypes:    string[]          = [];
+  segmentsDisponibles: any[]          = [];   // pour marché : segments + sousSegment
+  selectedSegmentIds: Set<number>     = new Set();
 
   readonly types: { label: string; value: TypeDemande; icon: string; description: string }[] = [
     { label: 'Ajout',        value: 'AJOUT',        icon: 'bi-plus-circle',   description: 'Créer un nouvel élément' },
@@ -47,7 +49,6 @@ export class NouvelleDemandComponent {
 
   readonly parties: { label: string; value: PartieDemande; icon: string }[] = [
     { label: 'Agence',     value: 'agence',     icon: 'bi-building'  },
-    { label: 'Métier',     value: 'metier',     icon: 'bi-briefcase' },
     { label: 'Table',      value: 'table',      icon: 'bi-table'     },
     { label: 'Marché',     value: 'marche',     icon: 'bi-shop'      },
     { label: 'Opération',  value: 'operation',  icon: 'bi-gear'      },
@@ -61,9 +62,6 @@ export class NouvelleDemandComponent {
     codeAgence: ['', Validators.required], nom: ['', Validators.required],
     direction: [''], groupe: [''], address: [''], telephone: [''],
   });
-  metierForm: FormGroup = this.fb.group({
-    objet: ['', Validators.required], description: ['', Validators.required], priorite: ['NORMALE'],
-  });
   tableForm: FormGroup = this.fb.group({
     nomAncien: [''],                       // requis seulement en MODIFICATION
     nomNouvelle: ['', Validators.required], // toujours requis
@@ -71,6 +69,7 @@ export class NouvelleDemandComponent {
   });
   marcheForm: FormGroup = this.fb.group({
     libelle: ['', Validators.required],
+    nouveauxSegments: this.fb.array([]),
   });
   operationForm: FormGroup = this.fb.group({
     categorie: ['', Validators.required], libelle: ['', Validators.required], cannaux: [''],
@@ -83,6 +82,7 @@ export class NouvelleDemandComponent {
   });
   segmentForm: FormGroup = this.fb.group({
     code: ['', Validators.required], libelle: ['', Validators.required],
+    sousSegments: this.fb.array([]),
   });
 
   // ── FormArray attributs ────────────────────────────────────────────
@@ -101,6 +101,38 @@ export class NouvelleDemandComponent {
     this.attributsArray.removeAt(i);
   }
 
+  get nouveauxSegmentsArray(): FormArray {
+    return this.marcheForm.get('nouveauxSegments') as FormArray;
+  }
+
+  addNouveauSegment(): void {
+    this.nouveauxSegmentsArray.push(this.fb.group({
+      code:        ['', Validators.required],
+      libelle:     ['', Validators.required],
+      sousCode:    [''],
+      sousLibelle: [''],
+    }));
+  }
+
+  removeNouveauSegment(i: number): void {
+    this.nouveauxSegmentsArray.removeAt(i);
+  }
+
+  get sousSegmentsArray(): FormArray {
+    return this.segmentForm.get('sousSegments') as FormArray;
+  }
+
+  addSousSegment(): void {
+    this.sousSegmentsArray.push(this.fb.group({
+      code:    ['', Validators.required],
+      libelle: ['', Validators.required],
+    }));
+  }
+
+  removeSousSegment(i: number): void {
+    this.sousSegmentsArray.removeAt(i);
+  }
+
   // ── Getters ────────────────────────────────────────────────────────
   get isAjout():       boolean { return this.selectedType === 'AJOUT'; }
   get isModif():       boolean { return this.selectedType === 'MODIFICATION'; }
@@ -108,11 +140,11 @@ export class NouvelleDemandComponent {
 
   get currentForm(): FormGroup {
     const map: Record<string, FormGroup> = {
-      agence: this.agenceForm, metier: this.metierForm, table: this.tableForm,
+      agence: this.agenceForm, table: this.tableForm,
       marche: this.marcheForm, operation: this.operationForm, specialite: this.specialiteForm,
       produit: this.produitForm, segment: this.segmentForm,
     };
-    return map[this.selectedPartie ?? 'metier'] ?? this.metierForm;
+    return map[this.selectedPartie ?? 'agence'] ?? this.agenceForm;
   }
 
   get dashboardRoute(): string {
@@ -136,12 +168,14 @@ export class NouvelleDemandComponent {
     if (!this.canProceed()) return;
     this.errorMsg = this.successMsg = '';
     this.step = 2;
-    if (!this.isAjout && this.selectedPartie !== 'metier') {
+    if (!this.isAjout) {
       this.loadReferentiel();
     }
-    // Charger les types d'attributs si table + ajout
     if (this.isAjout && this.selectedPartie === 'table') {
       this.loadAttributTypes();
+    }
+    if (this.isAjout && this.selectedPartie === 'marche') {
+      this.loadSegmentsDisponibles();
     }
   }
 
@@ -176,6 +210,22 @@ export class NouvelleDemandComponent {
       next:  (types) => { this.attributTypes = types; },
       error: ()      => { /* silencieux — le select reste avec saisie libre */ }
     });
+  }
+
+  loadSegmentsDisponibles(): void {
+    this.demSvc.getSegmentsWithSousSegment().subscribe({
+      next:  (segs) => { this.segmentsDisponibles = segs; },
+      error: ()     => { this.errorMsg = 'Erreur chargement des segments.'; }
+    });
+  }
+
+  toggleSegment(id: number): void {
+    if (this.selectedSegmentIds.has(id)) this.selectedSegmentIds.delete(id);
+    else this.selectedSegmentIds.add(id);
+  }
+
+  isSegmentSelected(id: number): boolean {
+    return this.selectedSegmentIds.has(id);
   }
 
   /** Pré-remplit le formulaire avec les données de l'élément sélectionné */
@@ -218,15 +268,34 @@ export class NouvelleDemandComponent {
     const user = this.auth.getCurrentUser();
     if (!user) { this.errorMsg = 'Session expirée.'; return; }
 
-    // Extraire les attributs séparément du formData (table uniquement)
+    // Extraire les tableaux imbriqués séparément du formData
     let formData: Record<string, string> = { ...this.currentForm.value };
     let attributs: { nom: string; type: string }[] | null = null;
+    let sousSegments: { code: string; libelle: string }[] | null = null;
 
     if (this.selectedPartie === 'table') {
       const { attributs: rawAttrs, ...rest } = formData as any;
       formData = rest;
       attributs = this.attributsArray.value as { nom: string; type: string }[];
     }
+
+    if (this.selectedPartie === 'segment') {
+      const { sousSegments: rawSs, ...rest } = formData as any;
+      formData = rest;
+      sousSegments = this.sousSegmentsArray.value as { code: string; libelle: string }[];
+    }
+
+    if (this.selectedPartie === 'marche') {
+      const { nouveauxSegments: rawNs, ...rest } = formData as any;
+      formData = rest;
+    }
+
+    const segmentIds = (this.selectedPartie === 'marche' && this.isAjout)
+      ? Array.from(this.selectedSegmentIds) : null;
+
+    const nouveauxSegments = (this.selectedPartie === 'marche' && this.isAjout)
+      ? this.nouveauxSegmentsArray.value as { code: string; libelle: string; sousCode: string; sousLibelle: string }[]
+      : null;
 
     this.isLoading = true;
     this.demSvc.create({
@@ -236,13 +305,19 @@ export class NouvelleDemandComponent {
       userId:   user.id,
       formData,
       attributs,
+      sousSegments,
+      segmentIds,
+      nouveauxSegments,
     }).subscribe({
       next: (d) => {
         this.isLoading  = false;
         this.successMsg = `Demande #D-${d.id} créée — statut : ${d.status}`;
         this.currentForm.reset();
-        // Vider le FormArray
-        while (this.attributsArray.length) this.attributsArray.removeAt(0);
+        // Vider les FormArrays
+        while (this.attributsArray.length)        this.attributsArray.removeAt(0);
+        while (this.sousSegmentsArray.length)      this.sousSegmentsArray.removeAt(0);
+        while (this.nouveauxSegmentsArray.length)  this.nouveauxSegmentsArray.removeAt(0);
+        this.selectedSegmentIds.clear();
         this.submitted  = false;
         setTimeout(() => this.router.navigate([this.dashboardRoute]), 2000);
       },
@@ -255,7 +330,7 @@ export class NouvelleDemandComponent {
 
   /** Soumission directe SUPPRESSION (pas de formulaire) */
   onSubmitSuppr(): void {
-    if (!this.selectedItemId && this.selectedPartie !== 'metier') {
+    if (!this.selectedItemId) {
       this.errorMsg = 'Veuillez sélectionner un élément.';
       return;
     }
@@ -265,7 +340,8 @@ export class NouvelleDemandComponent {
     this.isLoading = true;
     this.demSvc.create({
       type: 'SUPPRESSION', partie: this.selectedPartie!,
-      partieId: this.selectedItemId, userId: user.id, formData: null, attributs: null,
+      partieId: this.selectedItemId, userId: user.id,
+      formData: null, attributs: null, sousSegments: null, segmentIds: null, nouveauxSegments: null,
     }).subscribe({
       next: (d) => {
         this.isLoading  = false;

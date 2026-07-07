@@ -177,7 +177,7 @@
           </div>
           <div class="d-flex justify-content-end gap-2 mt-3">
             <button class="btn btn-outline-secondary" (click)="back()"><i class="bi bi-arrow-left me-1"></i> Retour</button>
-            <button class="btn btn-danger" [disabled]="(!selectedItemId && selectedPartie !== 'metier') || isLoading" (click)="onSubmitSuppr()">
+            <button class="btn btn-danger" [disabled]="!selectedItemId || isLoading" (click)="onSubmitSuppr()">
               <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
               <i class="bi bi-trash" *ngIf="!isLoading"></i>
               {{ isLoading ? 'Envoi…' : 'Demander la suppression' }}
@@ -210,7 +210,7 @@
     <span class="spinner-border text-primary"></span>
     <p class="text-muted mt-2 mb-0">Chargement…</p>
   </div>
-  <div *ngIf="!isLoadingRef && referentielItems.length === 0 && selectedPartie !== 'metier'" class="text-center py-4 text-muted">
+  <div *ngIf="!isLoadingRef && referentielItems.length === 0" class="text-center py-4 text-muted">
     <i class="bi bi-inbox fs-2 d-block mb-2"></i>Aucun élément trouvé dans la base.
   </div>
   <div class="row g-2 mt-1" *ngIf="!isLoadingRef && referentielItems.length > 0">
@@ -265,31 +265,6 @@
           <div class="col-md-4">
             <label class="form-label">Téléphone</label>
             <input class="form-control" formControlName="telephone">
-          </div>
-        </div>
-      </ng-container>
-
-      <!-- METIER -->
-      <ng-container *ngIf="selectedPartie === 'metier'" [formGroup]="metierForm">
-        <div class="row g-3 mt-1">
-          <div class="col-12">
-            <label class="form-label">Objet <span class="text-danger">*</span></label>
-            <input class="form-control" formControlName="objet" [class.is-invalid]="submitted && metierForm.get('objet')?.invalid">
-            <div class="invalid-feedback">Champ requis.</div>
-          </div>
-          <div class="col-12">
-            <label class="form-label">Description <span class="text-danger">*</span></label>
-            <textarea class="form-control" rows="4" formControlName="description" [class.is-invalid]="submitted && metierForm.get('description')?.invalid"></textarea>
-            <div class="invalid-feedback">Champ requis.</div>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Priorité</label>
-            <select class="form-select" formControlName="priorite">
-              <option value="BASSE">Basse</option>
-              <option value="NORMALE">Normale</option>
-              <option value="HAUTE">Haute</option>
-              <option value="URGENTE">Urgente</option>
-            </select>
           </div>
         </div>
       </ng-container>
@@ -365,6 +340,107 @@
             <div class="invalid-feedback">Champ requis.</div>
           </div>
         </div>
+
+        <!-- Segments (AJOUT uniquement) -->
+        <ng-container *ngIf="isAjout">
+          <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+            <h3 class="h6 mb-0 fw-semibold">
+              <i class="bi bi-diagram-3 me-1 text-primary"></i>
+              Segments à lier
+              <span class="badge text-bg-primary ms-2" *ngIf="selectedSegmentIds.size > 0">
+                {{ selectedSegmentIds.size }} sélectionné(s)
+              </span>
+            </h3>
+          </div>
+
+          <div *ngIf="segmentsDisponibles.length === 0" class="text-center py-3 text-muted">
+            <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoadingRef"></span>
+            <span *ngIf="!isLoadingRef"><i class="bi bi-inbox me-1"></i> Aucun segment disponible.</span>
+          </div>
+
+          <div class="row g-2" *ngIf="segmentsDisponibles.length > 0">
+            <div class="col-12 col-md-6" *ngFor="let seg of segmentsDisponibles">
+              <div class="segment-card" [class.selected]="isSegmentSelected(seg.id)"
+                   (click)="toggleSegment(seg.id)">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="bi mt-1"
+                     [class.bi-check-square-fill]="isSegmentSelected(seg.id)"
+                     [class.bi-square]="!isSegmentSelected(seg.id)"
+                     [class.text-primary]="isSegmentSelected(seg.id)"
+                     [class.text-muted]="!isSegmentSelected(seg.id)"></i>
+                  <div class="flex-grow-1">
+                    <div class="fw-semibold small">[{{ seg.code }}] {{ seg.libelle }}</div>
+                    <div class="text-muted" style="font-size:0.78rem" *ngIf="seg.sousSegment">
+                      <i class="bi bi-arrow-return-right me-1"></i>
+                      Sous-segment : <strong>[{{ seg.sousSegment.code }}] {{ seg.sousSegment.libelle }}</strong>
+                    </div>
+                    <div class="text-muted fst-italic" style="font-size:0.78rem" *ngIf="!seg.sousSegment">
+                      Aucun sous-segment
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nouveaux segments à créer -->
+          <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+            <h3 class="h6 mb-0 fw-semibold">
+              <i class="bi bi-plus-circle me-1 text-success"></i> Créer de nouveaux segments
+            </h3>
+            <button type="button" class="btn btn-sm btn-outline-success" (click)="addNouveauSegment()">
+              <i class="bi bi-plus-lg me-1"></i> Ajouter un segment
+            </button>
+          </div>
+
+          <div *ngIf="nouveauxSegmentsArray.length === 0" class="text-muted small fst-italic mb-2">
+            Aucun nouveau segment. Cliquez sur "Ajouter un segment" pour en créer.
+          </div>
+
+          <div formArrayName="nouveauxSegments">
+            <div *ngFor="let ctrl of nouveauxSegmentsArray.controls; let i = index"
+                 [formGroupName]="i"
+                 class="nouveau-segment-card mb-3">
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold small text-primary">Segment {{ i + 1 }}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeNouveauSegment(i)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label small mb-1">Code segment <span class="text-danger">*</span></label>
+                  <input class="form-control form-control-sm" formControlName="code"
+                    placeholder="ex : SEG-01"
+                    [class.is-invalid]="submitted && ctrl.get('code')?.invalid">
+                  <div class="invalid-feedback">Requis.</div>
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label small mb-1">Libellé segment <span class="text-danger">*</span></label>
+                  <input class="form-control form-control-sm" formControlName="libelle"
+                    placeholder="ex : Particuliers"
+                    [class.is-invalid]="submitted && ctrl.get('libelle')?.invalid">
+                  <div class="invalid-feedback">Requis.</div>
+                </div>
+                <div class="col-12">
+                  <div class="sous-segment-inline p-2 mt-1">
+                    <p class="small text-muted mb-2"><i class="bi bi-arrow-return-right me-1"></i>Sous-segment (optionnel)</p>
+                    <div class="row g-2">
+                      <div class="col-md-4">
+                        <input class="form-control form-control-sm" formControlName="sousCode" placeholder="Code sous-segment">
+                      </div>
+                      <div class="col-md-8">
+                        <input class="form-control form-control-sm" formControlName="sousLibelle" placeholder="Libellé sous-segment">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
       </ng-container>
 
       <!-- OPERATION -->
@@ -444,6 +520,48 @@
             <div class="invalid-feedback">Champ requis.</div>
           </div>
         </div>
+
+        <!-- Sous-segments (AJOUT uniquement) -->
+        <ng-container *ngIf="isAjout">
+          <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+            <h3 class="h6 mb-0 fw-semibold">
+              <i class="bi bi-diagram-3 me-1 text-primary"></i> Sous-segments liés
+            </h3>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="addSousSegment()">
+              <i class="bi bi-plus-lg me-1"></i> Ajouter un sous-segment
+            </button>
+          </div>
+
+          <div *ngIf="sousSegmentsArray.length === 0" class="text-muted small fst-italic mb-2">
+            Aucun sous-segment. Cliquez sur "Ajouter un sous-segment" pour en créer.
+          </div>
+
+          <div formArrayName="sousSegments">
+            <div *ngFor="let ctrl of sousSegmentsArray.controls; let i = index"
+                 [formGroupName]="i"
+                 class="attribut-row row g-2 align-items-end mb-2">
+              <div class="col-md-4">
+                <label class="form-label small mb-1">Code <span class="text-danger">*</span></label>
+                <input class="form-control form-control-sm" formControlName="code"
+                  placeholder="ex : SS-001"
+                  [class.is-invalid]="submitted && ctrl.get('code')?.invalid">
+                <div class="invalid-feedback">Requis.</div>
+              </div>
+              <div class="col">
+                <label class="form-label small mb-1">Libellé <span class="text-danger">*</span></label>
+                <input class="form-control form-control-sm" formControlName="libelle"
+                  placeholder="ex : Grandes entreprises"
+                  [class.is-invalid]="submitted && ctrl.get('libelle')?.invalid">
+                <div class="invalid-feedback">Requis.</div>
+              </div>
+              <div class="col-auto">
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeSousSegment(i)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
       </ng-container>
 
     </div><!-- /panel -->
