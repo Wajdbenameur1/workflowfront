@@ -1,0 +1,462 @@
+<div class="admin-shell">
+  <div class="sidebar-backdrop" [class.show]="sidebarOpen" (click)="closeSidebar()"></div>
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <a class="brand-mark" [routerLink]="dashboardRoute">
+        <div class="brand-logo-wrap"><img src="images/png/logoAttijari.png" alt="Attijari Bank" class="brand-logo-full"></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Menu</span>
+      <a class="nav-link" [routerLink]="dashboardRoute" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
+      </a>
+      <a class="nav-link active">
+        <span class="nav-icon"><i class="bi bi-file-earmark-plus"></i></span><span class="nav-text">Nouvelle demande</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <nav class="navbar admin-navbar navbar-expand bg-white">
+      <div class="container-fluid px-3 px-lg-4">
+        <button class="sidebar-toggle me-2" (click)="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="navbar-actions ms-auto">
+          <button class="icon-button" (click)="toggleTheme()">
+            <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dashboard-content">
+      <div class="container-fluid px-3 px-lg-4 py-4">
+
+        <!-- En-tête -->
+        <div class="page-heading mb-4">
+          <div class="page-heading-copy">
+            <span class="page-icon"><i class="bi bi-file-earmark-plus"></i></span>
+            <div>
+              <p class="eyebrow mb-1">Nouvelle demande</p>
+              <h1 class="h3 mb-1">Créer une demande</h1>
+              <p class="text-muted mb-0">
+                <ng-container *ngIf="step === 1">Étape 1 — Sélection du type et de la partie</ng-container>
+                <ng-container *ngIf="step === 2 && isAjout">Étape 2 — Remplir le formulaire</ng-container>
+                <ng-container *ngIf="step === 2 && isSuppr">Étape 2 — Sélectionner l'élément à supprimer</ng-container>
+                <ng-container *ngIf="step === 2 && isModif">Étape 2 — Sélectionner l'élément à modifier</ng-container>
+                <ng-container *ngIf="step === 3">Étape 3 — Modifier les informations</ng-container>
+              </p>
+            </div>
+          </div>
+          <div class="heading-actions">
+            <a class="btn btn-outline-secondary btn-sm" [routerLink]="dashboardRoute">
+              <i class="bi bi-arrow-left"></i> Tableau de bord
+            </a>
+          </div>
+        </div>
+
+        <!-- Fil d'ariane -->
+        <nav class="mb-4">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item" [class.active]="step === 1" [class.text-muted]="step > 1">
+              <i class="bi bi-1-circle me-1"></i>Type &amp; Partie
+            </li>
+            <li class="breadcrumb-item" [class.active]="step === 2" [class.text-muted]="step !== 2">
+              <i class="bi bi-2-circle me-1"></i>
+              <ng-container *ngIf="isAjout || step < 2">Formulaire</ng-container>
+              <ng-container *ngIf="!isAjout && step >= 2">Sélection</ng-container>
+            </li>
+            <li class="breadcrumb-item" *ngIf="isModif" [class.active]="step === 3" [class.text-muted]="step !== 3">
+              <i class="bi bi-3-circle me-1"></i>Modification
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Alertes globales -->
+        <div class="alert alert-success d-flex gap-2 align-items-center mb-3" *ngIf="successMsg">
+          <i class="bi bi-check-circle-fill"></i><span>{{ successMsg }}</span>
+        </div>
+        <div class="alert alert-danger d-flex gap-2 align-items-center mb-3" *ngIf="errorMsg">
+          <i class="bi bi-exclamation-circle-fill"></i><span>{{ errorMsg }}</span>
+        </div>
+
+        <!-- ══════════ ÉTAPE 1 : type + partie ══════════ -->
+        <ng-container *ngIf="step === 1">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="h5 mb-0 section-title"><i class="bi bi-tag"></i><span>Type de demande</span></h2>
+                </div>
+                <div class="row g-3 mt-1">
+                  <div class="col-12 col-md-4" *ngFor="let t of types">
+                    <button type="button" class="type-card w-100" [class.selected]="selectedType === t.value" (click)="selectType(t.value)">
+                      <i class="bi type-card-icon" [ngClass]="t.icon"></i>
+                      <span class="type-card-label">{{ t.label }}</span>
+                      <small class="text-muted">{{ t.description }}</small>
+                      <i class="bi bi-check-circle-fill check-icon" *ngIf="selectedType === t.value"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="h5 mb-0 section-title"><i class="bi bi-layers"></i><span>Partie concernée</span></h2>
+                </div>
+                <div class="row g-3 mt-1">
+                  <div class="col-6 col-md-3" *ngFor="let p of parties">
+                    <button type="button" class="partie-card w-100" [class.selected]="selectedPartie === p.value" (click)="selectPartie(p.value)">
+                      <i class="bi partie-card-icon" [ngClass]="p.icon"></i>
+                      <span class="partie-card-label">{{ p.label }}</span>
+                      <i class="bi bi-check-circle-fill check-icon" *ngIf="selectedPartie === p.value"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button class="btn btn-primary" [disabled]="!canProceed()" (click)="goToStep2()">
+                Suivant <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- ══════════ ÉTAPE 2A : AJOUT → formulaire vide ══════════ -->
+        <ng-container *ngIf="step === 2 && isAjout">
+          <div class="selection-badge mb-4">
+            <span class="badge text-bg-primary fs-6">{{ selectedType }}</span>
+            <span class="badge text-bg-secondary fs-6">{{ selectedPartie }}</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" (click)="back()">
+              <i class="bi bi-arrow-left me-1"></i> Modifier
+            </button>
+          </div>
+          <ng-container *ngTemplateOutlet="formTemplate"></ng-container>
+        </ng-container>
+
+        <!-- ══════════ ÉTAPE 2B : MODIFICATION → liste ══════════ -->
+        <ng-container *ngIf="step === 2 && isModif">
+          <div class="selection-badge mb-4">
+            <span class="badge text-bg-warning text-dark fs-6">{{ selectedType }}</span>
+            <span class="badge text-bg-secondary fs-6">{{ selectedPartie }}</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" (click)="back()">
+              <i class="bi bi-arrow-left me-1"></i> Modifier
+            </button>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="h5 mb-0 section-title"><i class="bi bi-list-ul"></i><span>Sélectionner l'élément à modifier</span></h2>
+            </div>
+            <ng-container *ngTemplateOutlet="listeTemplate"></ng-container>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" (click)="back()"><i class="bi bi-arrow-left me-1"></i> Retour</button>
+            <button class="btn btn-warning" [disabled]="!selectedItemId || isLoadingRef" (click)="goToStep3()">
+              <span *ngIf="isLoadingRef" class="spinner-border spinner-border-sm me-1"></span>
+              Modifier cet élément <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- ══════════ ÉTAPE 2C : SUPPRESSION → liste + confirmation ══════════ -->
+        <ng-container *ngIf="step === 2 && isSuppr">
+          <div class="selection-badge mb-4">
+            <span class="badge text-bg-danger fs-6">{{ selectedType }}</span>
+            <span class="badge text-bg-secondary fs-6">{{ selectedPartie }}</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" (click)="back()">
+              <i class="bi bi-arrow-left me-1"></i> Modifier
+            </button>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="h5 mb-0 section-title"><i class="bi bi-list-ul"></i><span>Sélectionner l'élément à supprimer</span></h2>
+            </div>
+            <ng-container *ngTemplateOutlet="listeTemplate"></ng-container>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" (click)="back()"><i class="bi bi-arrow-left me-1"></i> Retour</button>
+            <button class="btn btn-danger" [disabled]="(!selectedItemId && selectedPartie !== 'metier') || isLoading" (click)="onSubmitSuppr()">
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
+              <i class="bi bi-trash" *ngIf="!isLoading"></i>
+              {{ isLoading ? 'Envoi…' : 'Demander la suppression' }}
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- ══════════ ÉTAPE 3 : MODIFICATION → formulaire pré-rempli ══════════ -->
+        <ng-container *ngIf="step === 3 && isModif">
+          <div class="selection-badge mb-4">
+            <span class="badge text-bg-warning text-dark fs-6">{{ selectedType }}</span>
+            <span class="badge text-bg-secondary fs-6">{{ selectedPartie }}</span>
+            <span class="badge text-bg-light text-dark border">ID #{{ selectedItemId }}</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" (click)="back()">
+              <i class="bi bi-arrow-left me-1"></i> Changer de sélection
+            </button>
+          </div>
+          <ng-container *ngTemplateOutlet="formTemplate"></ng-container>
+        </ng-container>
+
+      </div>
+    </main>
+    <footer class="admin-footer"><div class="container-fluid px-3 px-lg-4"><span>© 2026 Attijari Bank</span></div></footer>
+  </div>
+</div>
+
+<!-- ══════════ TEMPLATE : liste de sélection ══════════ -->
+<ng-template #listeTemplate>
+  <div *ngIf="isLoadingRef" class="text-center py-4">
+    <span class="spinner-border text-primary"></span>
+    <p class="text-muted mt-2 mb-0">Chargement…</p>
+  </div>
+  <div *ngIf="!isLoadingRef && referentielItems.length === 0 && selectedPartie !== 'metier'" class="text-center py-4 text-muted">
+    <i class="bi bi-inbox fs-2 d-block mb-2"></i>Aucun élément trouvé dans la base.
+  </div>
+  <div class="row g-2 mt-1" *ngIf="!isLoadingRef && referentielItems.length > 0">
+    <div class="col-12 col-md-6 col-xl-4" *ngFor="let item of referentielItems">
+      <button type="button" class="item-select-card w-100" [class.selected]="selectedItemId === item.id" (click)="selectedItemId = item.id">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-circle-fill item-dot" [class.selected]="selectedItemId === item.id"></i>
+          <span class="item-label">{{ item.label }}</span>
+        </div>
+        <span class="item-id text-muted">#{{ item.id }}</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ══════════ TEMPLATE : formulaire (AJOUT ou MODIF) ══════════ -->
+<ng-template #formTemplate>
+  <form [formGroup]="currentForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="h5 mb-0 section-title">
+          <i class="bi" [class.bi-plus-square]="isAjout" [class.bi-pencil-square]="isModif"></i>
+          <span>{{ isAjout ? 'Nouvel élément' : 'Modifier l\'élément' }} — {{ selectedPartie }}</span>
+        </h2>
+      </div>
+
+      <!-- AGENCE -->
+      <ng-container *ngIf="selectedPartie === 'agence'" [formGroup]="agenceForm">
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label">Code agence <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="codeAgence" [class.is-invalid]="submitted && agenceForm.get('codeAgence')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Nom <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="nom" [class.is-invalid]="submitted && agenceForm.get('nom')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Direction</label>
+            <input class="form-control" formControlName="direction">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Groupe</label>
+            <input class="form-control" formControlName="groupe">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Adresse</label>
+            <input class="form-control" formControlName="address">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Téléphone</label>
+            <input class="form-control" formControlName="telephone">
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- METIER -->
+      <ng-container *ngIf="selectedPartie === 'metier'" [formGroup]="metierForm">
+        <div class="row g-3 mt-1">
+          <div class="col-12">
+            <label class="form-label">Objet <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="objet" [class.is-invalid]="submitted && metierForm.get('objet')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" rows="4" formControlName="description" [class.is-invalid]="submitted && metierForm.get('description')?.invalid"></textarea>
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Priorité</label>
+            <select class="form-select" formControlName="priorite">
+              <option value="BASSE">Basse</option>
+              <option value="NORMALE">Normale</option>
+              <option value="HAUTE">Haute</option>
+              <option value="URGENTE">Urgente</option>
+            </select>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- TABLE -->
+      <ng-container *ngIf="selectedPartie === 'table'" [formGroup]="tableForm">
+        <div class="row g-3 mt-1">
+          <div class="col-md-6" *ngIf="isModif">
+            <label class="form-label">Nom actuel <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="nomAncien" [class.is-invalid]="submitted && tableForm.get('nomAncien')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{{ isAjout ? 'Nom de la table' : 'Nouveau nom' }} <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="nomNouvelle" [class.is-invalid]="submitted && tableForm.get('nomNouvelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+        </div>
+
+        <!-- Attributs (AJOUT uniquement) -->
+        <ng-container *ngIf="isAjout">
+          <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+            <h3 class="h6 mb-0 fw-semibold">
+              <i class="bi bi-list-columns me-1 text-primary"></i> Attributs de la table
+            </h3>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="addAttribut()">
+              <i class="bi bi-plus-lg me-1"></i> Ajouter un attribut
+            </button>
+          </div>
+
+          <div *ngIf="attributsArray.length === 0" class="text-muted small fst-italic mb-2">
+            Aucun attribut ajouté. Cliquez sur "Ajouter un attribut" pour en créer.
+          </div>
+
+          <div formArrayName="attributs">
+            <div *ngFor="let ctrl of attributsArray.controls; let i = index"
+                 [formGroupName]="i"
+                 class="attribut-row row g-2 align-items-end mb-2">
+              <div class="col">
+                <label class="form-label small mb-1">Nom de l'attribut <span class="text-danger">*</span></label>
+                <input class="form-control form-control-sm" formControlName="nom"
+                  placeholder="ex : id_client"
+                  [class.is-invalid]="submitted && ctrl.get('nom')?.invalid">
+                <div class="invalid-feedback">Requis.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-1">Type <span class="text-danger">*</span></label>
+                <select class="form-select form-select-sm" formControlName="type"
+                  *ngIf="attributTypes.length > 0; else typeInput">
+                  <option value="">-- Sélectionner --</option>
+                  <option *ngFor="let t of attributTypes" [value]="t">{{ t }}</option>
+                </select>
+                <ng-template #typeInput>
+                  <input class="form-control form-control-sm" formControlName="type" placeholder="ex : VARCHAR">
+                </ng-template>
+              </div>
+              <div class="col-auto">
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeAttribut(i)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <!-- MARCHE -->
+      <ng-container *ngIf="selectedPartie === 'marche'" [formGroup]="marcheForm">
+        <div class="row g-3 mt-1">
+          <div class="col-12">
+            <label class="form-label">Libellé <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="libelle" [class.is-invalid]="submitted && marcheForm.get('libelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- OPERATION -->
+      <ng-container *ngIf="selectedPartie === 'operation'" [formGroup]="operationForm">
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <label class="form-label">Catégorie <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="categorie" [class.is-invalid]="submitted && operationForm.get('categorie')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Libellé <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="libelle" [class.is-invalid]="submitted && operationForm.get('libelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Canaux</label>
+            <input class="form-control" formControlName="cannaux" placeholder="ex : Web, Mobile, Agence">
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- SPECIALITE -->
+      <ng-container *ngIf="selectedPartie === 'specialite'" [formGroup]="specialiteForm">
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label">Code <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="codeSpecialite" [class.is-invalid]="submitted && specialiteForm.get('codeSpecialite')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Libellé <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="libelle" [class.is-invalid]="submitted && specialiteForm.get('libelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Requête</label>
+            <textarea class="form-control" rows="3" formControlName="requette"></textarea>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- PRODUIT -->
+      <ng-container *ngIf="selectedPartie === 'produit'" [formGroup]="produitForm">
+        <div class="row g-3 mt-1">
+          <div class="col-12">
+            <label class="form-label">Libellé <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="libelle" [class.is-invalid]="submitted && produitForm.get('libelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Sous-catégorie</label>
+            <input class="form-control" formControlName="sousCategorie">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Conditions de vente</label>
+            <input class="form-control" formControlName="conditionDeVente">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Commentaire</label>
+            <textarea class="form-control" rows="2" formControlName="commentaire"></textarea>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- SEGMENT -->
+      <ng-container *ngIf="selectedPartie === 'segment'" [formGroup]="segmentForm">
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label">Code <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="code" [class.is-invalid]="submitted && segmentForm.get('code')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Libellé <span class="text-danger">*</span></label>
+            <input class="form-control" formControlName="libelle" [class.is-invalid]="submitted && segmentForm.get('libelle')?.invalid">
+            <div class="invalid-feedback">Champ requis.</div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div><!-- /panel -->
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-outline-secondary" (click)="back()">
+        <i class="bi bi-arrow-left me-1"></i> Retour
+      </button>
+      <button type="submit" class="btn" [class.btn-primary]="isAjout" [class.btn-warning]="isModif" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
+        <i class="bi" *ngIf="!isLoading" [class.bi-send]="isAjout" [class.bi-check-lg]="isModif"></i>
+        {{ isLoading ? 'Envoi…' : (isAjout ? 'Soumettre la demande' : 'Confirmer la modification') }}
+      </button>
+    </div>
+  </form>
+</ng-template>

@@ -1,0 +1,125 @@
+/* ── Type cards ── */
+.type-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  text-align: center;
+
+  &:hover {
+    border-color: #E8240C;
+    box-shadow: 0 2px 8px rgba(232,36,12,0.1);
+  }
+
+  &.selected {
+    border-color: #E8240C;
+    background: rgba(232,36,12,0.04);
+  }
+}
+
+.type-card-icon {
+  font-size: 1.75rem;
+  color: #E8240C;
+}
+
+.type-card-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ── Partie cards ── */
+.partie-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  text-align: center;
+
+  &:hover {
+    border-color: #E8240C;
+    box-shadow: 0 2px 8px rgba(232,36,12,0.1);
+  }
+
+  &.selected {
+    border-color: #E8240C;
+    background: rgba(232,36,12,0.04);
+  }
+}
+
+.partie-card-icon {
+  font-size: 1.5rem;
+  color: #E8240C;
+}
+
+.partie-card-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.partie-card-desc {
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+/* ── Check icon ── */
+.check-icon {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  color: #E8240C;
+  font-size: 1rem;
+}
+
+/* ── Item select cards (modification / suppression) ── */
+.item-select-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover { border-color: #E8240C; }
+
+  &.selected {
+    border-color: #E8240C;
+    background: rgba(232,36,12,0.04);
+  }
+}
+
+.item-dot {
+  font-size: 0.5rem;
+  color: #cbd5e1;
+  &.selected { color: #E8240C; }
+}
+
+.item-label { font-size: 0.9rem; font-weight: 500; }
+.item-id    { font-size: 0.75rem; }
+
+/* ── Attribut rows ── */
+.attribut-row {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+
+  &:hover { border-color: #cbd5e1; }
+}

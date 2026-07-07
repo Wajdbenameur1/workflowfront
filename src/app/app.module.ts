@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 
+import { CountStatusPipe } from './core/pipes/count-status.pipe';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
@@ -29,6 +30,14 @@ import { ProfileMetierProfileComponent } from './front/ProfileMetier/profile/pro
 // ValidateurStructure (front)
 import { ValidateurStructureDashboardComponent } from './front/ValidateurStructure/dashboard/dashboard.component';
 import { ValidateurStructureProfileComponent } from './front/ValidateurStructure/profile/profile.component';
+import { NouvelleDemandVsComponent } from './front/ValidateurStructure/nouvelle-demande/nouvelle-demande-vs.component';
+import { MesDemandesVsComponent } from './front/ValidateurStructure/mes-demandes/mes-demandes-vs.component';
+
+// Shared front
+import { NouvelleDemandComponent } from './front/shared/nouvelle-demande/nouvelle-demande.component';
+import { MesDemandesComponent } from './front/shared/mes-demandes/mes-demandes.component';
+import { NouvelleDemandePmComponent } from './front/ProfileMetier/nouvelle-demande/nouvelle-demande-pm.component';
+import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-demandes-pm.component';
 
 @NgModule({
   declarations: [
@@ -51,6 +60,16 @@ import { ValidateurStructureProfileComponent } from './front/ValidateurStructure
     // ValidateurStructure
     ValidateurStructureDashboardComponent,
     ValidateurStructureProfileComponent,
+    NouvelleDemandVsComponent,
+    MesDemandesVsComponent,
+    // ProfileMetier nouvelle demande
+    NouvelleDemandePmComponent,
+    MesDemandesPmComponent,
+    // Shared
+    NouvelleDemandComponent,
+    MesDemandesComponent,
+    // Pipes
+    CountStatusPipe,
   ],
   imports: [
     BrowserModule,
