@@ -15,6 +15,10 @@ export class DemandeService {
     return this.http.post<DemandeDto>(this.apiUrl, req);
   }
 
+  getDetail(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+
   findByUser(userId: number): Observable<DemandeDto[]> {
     return this.http.get<DemandeDto[]>(`${this.apiUrl}/user/${userId}`);
   }
@@ -23,8 +27,16 @@ export class DemandeService {
     return this.http.get<DemandeDto[]>(`${this.apiUrl}/verificateur/${verificateurId}`);
   }
 
+  findForAdminVerif(): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.apiUrl}/admin-verif`);
+  }
+
   validerParVerificateur(id: number): Observable<DemandeDto> {
     return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-verificateur`, {});
+  }
+
+  validerParAdminVerif(id: number): Observable<DemandeDto> {
+    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-admin-verif`, {});
   }
 
   rejeter(id: number): Observable<DemandeDto> {

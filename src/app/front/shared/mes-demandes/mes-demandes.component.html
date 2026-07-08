@@ -112,9 +112,9 @@
               <select class="form-select" [(ngModel)]="filterStatus">
                 <option value="">Tous les statuts</option>
                 <option value="ATTENTE">En attente</option>
-                <option value="VALIDE_VERIFICATEUR">Validé (vérificateur)</option>
-                <option value="VALIDE">Validée</option>
-                <option value="REJETE">Rejetée</option>
+                <option value="VALIDE_VERIFICATEUR">Validé par Vérificateur Structure</option>
+                <option value="VALIDE">Validé par Approbateur</option>
+                <option value="REJETE">Rejeté</option>
               </select>
             </div>
             <div class="col-auto ms-md-auto">
@@ -157,7 +157,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let d of filtered">
+                <tr *ngFor="let d of filtered" class="cursor-pointer" (click)="openDetail(d.id)" style="cursor:pointer">
                   <td class="ps-3 fw-semibold text-muted">#D-{{ d.id }}</td>
                   <td>
                     <span class="d-flex align-items-center gap-2">
@@ -189,5 +189,74 @@
       </div>
     </main>
     <footer class="admin-footer"><div class="container-fluid px-3 px-lg-4"><span>© 2026 Attijari Bank</span></div></footer>
+  </div>
+</div>
+
+<!-- ── Modal Détail Demande ── -->
+<div class="modal-backdrop-custom" *ngIf="selectedDetail || isLoadingDetail" (click)="closeDetail()"></div>
+<div class="modal-custom" *ngIf="selectedDetail || isLoadingDetail">
+  <div class="modal-custom-content" (click)="$event.stopPropagation()">
+
+    <!-- Chargement -->
+    <div class="text-center py-4" *ngIf="isLoadingDetail">
+      <span class="spinner-border text-primary"></span>
+      <p class="text-muted mt-2">Chargement…</p>
+    </div>
+
+    <!-- Contenu -->
+    <ng-container *ngIf="selectedDetail && !isLoadingDetail">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h5 class="mb-1">
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+            Demande #D-{{ selectedDetail.id }}
+          </h5>
+          <p class="text-muted small mb-0">{{ selectedDetail.userNomPrenom }}</p>
+        </div>
+        <button class="btn-close" (click)="closeDetail()"></button>
+      </div>
+
+      <!-- Badges -->
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <span class="badge text-bg-secondary">{{ typeLabel(selectedDetail.type) }}</span>
+        <span class="badge text-bg-light text-dark border">
+          <i class="bi me-1" [ngClass]="partieIcon(selectedDetail.partie)"></i>
+          {{ partieLabel(selectedDetail.partie) }}
+          <span *ngIf="selectedDetail.partieId"> #{{ selectedDetail.partieId }}</span>
+        </span>
+        <span class="badge" [ngClass]="statusClass(selectedDetail.status)">
+          {{ statusLabel(selectedDetail.status) }}
+        </span>
+        <span class="badge text-bg-light text-muted border">
+          {{ selectedDetail.dateDemande | date:'dd/MM/yyyy HH:mm' }}
+        </span>
+      </div>
+
+      <!-- Informations de l'entité -->
+      <div class="panel p-0" *ngIf="detailEntries.length > 0">
+        <div class="panel-header px-3 py-2">
+          <h6 class="mb-0 fw-semibold">
+            <i class="bi bi-info-circle me-1 text-primary"></i>
+            Informations {{ partieLabel(selectedDetail.partie) }}
+          </h6>
+        </div>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr *ngFor="let e of detailEntries">
+              <td class="ps-3 text-muted small fw-medium" style="width:40%">{{ e.key }}</td>
+              <td class="fw-semibold small">{{ e.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="detailEntries.length === 0" class="text-muted small fst-italic text-center py-3">
+        Aucune donnée d'entité disponible.
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <button class="btn btn-outline-secondary btn-sm" (click)="closeDetail()">Fermer</button>
+      </div>
+    </ng-container>
   </div>
 </div>

@@ -1,7 +1,9 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { DemandeService } from '../../../core/services/demande.service';
+import { StatutService } from '../../../core/services/statut.service';
 import { DemandeDto } from '../../../core/models/demande.model';
+import { RoleType } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-mes-demandes',
@@ -11,8 +13,9 @@ import { DemandeDto } from '../../../core/models/demande.model';
 export class MesDemandesComponent implements OnInit {
   @Input() profil: 'profilMetier' | 'validateurStructure' = 'profilMetier';
 
-  auth   = inject(AuthService);
+  auth           = inject(AuthService);
   private demSvc = inject(DemandeService);
+  statutSvc      = inject(StatutService);
 
   user        = this.auth.getCurrentUser();
   sidebarOpen = true;
@@ -20,9 +23,13 @@ export class MesDemandesComponent implements OnInit {
   isLoading   = false;
   errorMsg    = '';
 
-  demandes: DemandeDto[] = [];
-  searchTerm = '';
-  filterStatus: string = '';
+  demandes:       DemandeDto[] = [];
+  searchTerm      = '';
+  filterStatus    = '';
+  selectedDetail: any | null = null;
+  isLoadingDetail = false;
+
+  get role(): RoleType | null { return this.user?.role ?? null; }
 
   ngOnInit(): void {
     if (!this.user) return;
@@ -53,42 +60,69 @@ export class MesDemandesComponent implements OnInit {
       ? '/validateurStructure/nouvelle-demande' : '/profilMetier/nouvelle-demande';
   }
 
-  statusClass(status: string): string {
-    switch (status) {
-      case 'ATTENTE':             return 'text-bg-warning';
-      case 'VALIDE_VERIFICATEUR': return 'text-bg-info';
-      case 'VALIDE':              return 'text-bg-success';
-      case 'REJETE':              return 'text-bg-danger';
-      default:                    return 'text-bg-secondary';
-    }
-  }
-
-  statusLabel(status: string): string {
-    switch (status) {
-      case 'ATTENTE':             return 'En attente';
-      case 'VALIDE_VERIFICATEUR': return 'Validé (vérificateur)';
-      case 'VALIDE':              return 'Validée';
-      case 'REJETE':              return 'Rejetée';
-      default:                    return status;
-    }
-  }
+  statusClass(status: string): string { return this.statutSvc.badgeClass(status, this.role); }
+  statusLabel(status: string): string { return this.statutSvc.label(status, this.role); }
 
   typeIcon(type: string): string {
-    switch (type) {
-      case 'AJOUT':        return 'bi-plus-circle text-success';
-      case 'MODIFICATION': return 'bi-pencil-square text-warning';
-      case 'SUPPRESSION':  return 'bi-trash text-danger';
-      default:             return 'bi-file-earmark';
-    }
+    const m: Record<string, string> = {
+      AJOUT: 'bi-plus-circle text-success',
+      MODIFICATION: 'bi-pencil-square text-warning',
+      SUPPRESSION: 'bi-trash text-danger',
+    };
+    return m[type] ?? 'bi-file-earmark';
   }
 
   partieIcon(partie: string): string {
-    const map: Record<string, string> = {
-      agence: 'bi-building', metier: 'bi-briefcase', table: 'bi-table',
-      marche: 'bi-shop', operation: 'bi-gear', specialite: 'bi-star',
+    const m: Record<string, string> = {
+      agence: 'bi-building', table: 'bi-table', marche: 'bi-shop',
+      operation: 'bi-gear', specialite: 'bi-star',
       produit: 'bi-box-seam', segment: 'bi-diagram-3',
     };
-    return map[partie] ?? 'bi-file-earmark';
+    return m[partie] ?? 'bi-file-earmark';
+  }
+
+  typeLabel(type: string): string {
+    return ({ AJOUT: 'Ajout', MODIFICATION: 'Modification', SUPPRESSION: 'Suppression' } as Record<string, string>)[type] ?? type;
+  }
+
+  partieLabel(partie: string): string {
+    const m: Record<string, string> = {
+      agence: 'Agence', table: 'Table', marche: 'Marché',
+      operation: 'Opération', specialite: 'Spécialité',
+      produit: 'Produit', segment: 'Segment',
+    };
+    return m[partie] ?? partie;
+  }
+
+  openDetail(id: number): void {
+    this.isLoadingDetail = true;
+    this.selectedDetail  = null;
+    this.demSvc.getDetail(id).subscribe({
+      next:  (d) => { this.selectedDetail = d; this.isLoadingDetail = false; },
+      error: ()  => { this.isLoadingDetail = false; }
+    });
+  }
+
+  closeDetail(): void { this.selectedDetail = null; }
+
+  get detailEntries(): { key: string; value: string }[] {
+    if (!this.selectedDetail?.entiteData) return [];
+    return Object.entries(this.selectedDetail.entiteData)
+      .filter(([, v]) => v !== '' && v != null)
+      .map(([k, v]) => ({ key: this.fieldLabel(k), value: String(v) }));
+  }
+
+  private fieldLabel(key: string): string {
+    const m: Record<string, string> = {
+      codeAgence: 'Code agence', nom: 'Nom', direction: 'Direction', groupe: 'Groupe',
+      address: 'Adresse', telephone: 'Téléphone', libelle: 'Libellé',
+      categorie: 'Catégorie', cannaux: 'Canaux', codeSpecialite: 'Code spécialité',
+      requette: 'Requête', sousCategorie: 'Sous-catégorie',
+      conditionDeVente: 'Conditions de vente', commentaire: 'Commentaire',
+      nomAncien: 'Nom actuel', nomNouvelle: 'Nouveau nom',
+      code: 'Code', sousCode: 'Code sous-segment', sousLibelle: 'Libellé sous-segment',
+    };
+    return m[key] ?? key;
   }
 
   toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }

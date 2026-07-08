@@ -12,6 +12,8 @@ import { UserDetailsComponent } from './back/adminVerif/user-details/user-detail
 
 import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
 import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
+import { UsersListApprobComponent } from './back/adminApprob/users-list/users-list.component';
+import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
 
 import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard/dashboard.component';
 import { ProfileMetierProfileComponent } from './front/ProfileMetier/profile/profile.component';
@@ -42,7 +44,7 @@ const routes: Routes = [
       { path: 'dashboard',  component: AdminVerifDashboardComponent },
       { path: 'profile',    component: AdminVerifProfileComponent },
       { path: 'add-user',   component: AddUserComponent },
-      { path: 'users',      component: UsersComponent },
+      { path: 'users',      component: UsersListVerifComponent },
       { path: 'users/:id',  component: UserDetailsComponent },
     ]
   },
@@ -56,6 +58,7 @@ const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminApprobDashboardComponent },
       { path: 'profile',   component: AdminApprobProfileComponent },
+      { path: 'users',     component: UsersListApprobComponent },
     ]
   },
 

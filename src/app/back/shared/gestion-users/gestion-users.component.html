@@ -191,6 +191,75 @@
           </select>
           <div class="invalid-feedback">Requis.</div>
         </div>
+
+        <!-- Vérificateur assigné (PROFIL_METIER) -->
+        <div class="col-12" *ngIf="isEditProfilMetier">
+          <label class="form-label">
+            Vérificateur Structure assigné
+            <span class="badge ms-2 text-bg-warning" *ngIf="selectedEditVerifId">1 sélectionné</span>
+          </label>
+          <div class="alert alert-info py-2 small mb-2">
+            <i class="bi bi-info-circle me-1"></i>
+            Ce profil métier sera visible par le vérificateur sélectionné.
+          </div>
+          <div *ngIf="verificateursList.length === 0" class="text-muted small fst-italic">
+            Aucun vérificateur structure disponible.
+          </div>
+          <div class="row g-2" style="max-height:200px;overflow-y:auto;">
+            <div class="col-12" *ngFor="let v of verificateursList">
+              <div class="pm-edit-card" [class.selected]="selectedEditVerifId === v.id"
+                   (click)="selectedEditVerifId = (selectedEditVerifId === v.id ? null : v.id)">
+                <i class="bi me-2"
+                   [class.bi-check-square-fill]="selectedEditVerifId === v.id"
+                   [class.bi-square]="selectedEditVerifId !== v.id"
+                   [class.text-warning]="selectedEditVerifId === v.id"
+                   [class.text-muted]="selectedEditVerifId !== v.id"></i>
+                <div>
+                  <div class="fw-semibold small">{{ v.prenom }} {{ v.nom }}</div>
+                  <div class="text-muted" style="font-size:0.75rem">
+                    {{ v.post }}
+                    <span *ngIf="v.profilsMetierIds?.length">
+                      — {{ v.profilsMetierIds!.length }} profil(s) métier
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profils Métier liés (VALIDATEUR_STRUCTURE) -->
+        <div class="col-12" *ngIf="isEditValidateurStructure">
+          <label class="form-label">
+            Profils Métier supervisés
+            <span class="badge ms-2 text-bg-primary" *ngIf="selectedEditPmIds.size > 0">
+              {{ selectedEditPmIds.size }} sélectionné(s)
+            </span>
+          </label>
+          <div class="alert alert-info py-2 small mb-2">
+            <i class="bi bi-info-circle me-1"></i>
+            Ce vérificateur ne verra que les demandes des profils métier sélectionnés.
+          </div>
+          <div *ngIf="profilsMetierList.length === 0" class="text-muted small fst-italic">
+            Aucun profil métier disponible.
+          </div>
+          <div class="row g-2" style="max-height:220px;overflow-y:auto;">
+            <div class="col-12" *ngFor="let pm of profilsMetierList">
+              <div class="pm-edit-card" [class.selected]="isEditPmSelected(pm.id)"
+                   (click)="toggleEditPm(pm.id)">
+                <i class="bi me-2"
+                   [class.bi-check-square-fill]="isEditPmSelected(pm.id)"
+                   [class.bi-square]="!isEditPmSelected(pm.id)"
+                   [class.text-primary]="isEditPmSelected(pm.id)"
+                   [class.text-muted]="!isEditPmSelected(pm.id)"></i>
+                <div>
+                  <div class="fw-semibold small">{{ pm.prenom }} {{ pm.nom }}</div>
+                  <div class="text-muted" style="font-size:0.75rem">{{ pm.post }} — {{ pm.email }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="d-flex justify-content-end gap-2 mt-4">
         <button type="button" class="btn btn-outline-secondary" (click)="closeEdit()">Annuler</button>

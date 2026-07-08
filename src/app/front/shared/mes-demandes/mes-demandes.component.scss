@@ -1,3 +1,17 @@
 .table th { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
 .table td { font-size: 0.9rem; }
 .table tbody tr:hover { background: rgba(232,36,12,0.03); }
+
+.modal-backdrop-custom {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1040;
+}
+.modal-custom {
+  position: fixed; inset: 0; z-index: 1050;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-custom-content {
+  background: #fff; border-radius: 0.75rem;
+  padding: 1.5rem; width: 100%; max-width: 560px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  max-height: 90vh; overflow-y: auto;
+}
