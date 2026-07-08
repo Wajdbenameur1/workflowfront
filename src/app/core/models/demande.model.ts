@@ -1,5 +1,5 @@
 export type TypeDemande = 'MODIFICATION' | 'AJOUT' | 'SUPPRESSION';
-export type DemandeStatus = 'ATTENTE' | 'VALIDE' | 'REJETE';
+export type DemandeStatus = 'ATTENTE' | 'VALIDE_VERIFICATEUR' | 'VALIDE' | 'REJETE';
 export type PartieDemande = 'agence' | 'metier' | 'table' | 'marche' | 'operation' | 'specialite' | 'produit' | 'segment';
 
 export interface CreateDemandeRequest {

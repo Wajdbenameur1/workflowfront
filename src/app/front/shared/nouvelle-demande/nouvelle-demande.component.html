@@ -216,9 +216,19 @@
   <div class="row g-2 mt-1" *ngIf="!isLoadingRef && referentielItems.length > 0">
     <div class="col-12 col-md-6 col-xl-4" *ngFor="let item of referentielItems">
       <button type="button" class="item-select-card w-100" [class.selected]="selectedItemId === item.id" (click)="selectedItemId = item.id">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-circle-fill item-dot" [class.selected]="selectedItemId === item.id"></i>
-          <span class="item-label">{{ item.label }}</span>
+        <div class="d-flex align-items-start gap-2 flex-grow-1">
+          <i class="bi bi-circle-fill item-dot mt-1" [class.selected]="selectedItemId === item.id"></i>
+          <div class="flex-grow-1 text-start">
+            <span class="item-label d-block">{{ item.label }}</span>
+            <!-- Détail table : afficher ancien nom -->
+            <ng-container *ngIf="selectedPartie === 'table'">
+              <ng-container *ngIf="getTableBrute(item.id) as t">
+                <span class="text-muted" style="font-size:0.75rem" *ngIf="t.nomAncien && t.nomAncien !== t.nomNouvelle">
+                  <i class="bi bi-arrow-left-right me-1"></i>Ancien : {{ t.nomAncien }}
+                </span>
+              </ng-container>
+            </ng-container>
+          </div>
         </div>
         <span class="item-id text-muted">#{{ item.id }}</span>
       </button>
@@ -272,23 +282,31 @@
       <!-- TABLE -->
       <ng-container *ngIf="selectedPartie === 'table'" [formGroup]="tableForm">
         <div class="row g-3 mt-1">
-          <div class="col-md-6" *ngIf="isModif">
+          <div class="col-md-6">
             <label class="form-label">Nom actuel <span class="text-danger">*</span></label>
-            <input class="form-control" formControlName="nomAncien" [class.is-invalid]="submitted && tableForm.get('nomAncien')?.invalid">
+            <input class="form-control bg-light" formControlName="nomAncien"
+              [class.is-invalid]="submitted && tableForm.get('nomAncien')?.invalid"
+              [attr.readonly]="isModif ? true : null">
             <div class="invalid-feedback">Champ requis.</div>
+            <div class="form-text text-muted small" *ngIf="isModif">
+              <i class="bi bi-lock me-1"></i>Nom actuel — non modifiable
+            </div>
           </div>
           <div class="col-md-6">
             <label class="form-label">{{ isAjout ? 'Nom de la table' : 'Nouveau nom' }} <span class="text-danger">*</span></label>
-            <input class="form-control" formControlName="nomNouvelle" [class.is-invalid]="submitted && tableForm.get('nomNouvelle')?.invalid">
+            <input class="form-control" formControlName="nomNouvelle"
+              [placeholder]="isModif ? 'Saisir le nouveau nom…' : 'ex : CLIENT'"
+              [class.is-invalid]="submitted && tableForm.get('nomNouvelle')?.invalid">
             <div class="invalid-feedback">Champ requis.</div>
           </div>
         </div>
 
-        <!-- Attributs (AJOUT uniquement) -->
-        <ng-container *ngIf="isAjout">
+        <!-- Attributs (AJOUT ou MODIFICATION) -->
+        <ng-container *ngIf="isAjout || isModif">
           <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
             <h3 class="h6 mb-0 fw-semibold">
-              <i class="bi bi-list-columns me-1 text-primary"></i> Attributs de la table
+              <i class="bi bi-list-columns me-1 text-primary"></i>
+              {{ isAjout ? 'Attributs de la table' : 'Attributs (modifiables)' }}
             </h3>
             <button type="button" class="btn btn-sm btn-outline-primary" (click)="addAttribut()">
               <i class="bi bi-plus-lg me-1"></i> Ajouter un attribut
@@ -296,7 +314,7 @@
           </div>
 
           <div *ngIf="attributsArray.length === 0" class="text-muted small fst-italic mb-2">
-            Aucun attribut ajouté. Cliquez sur "Ajouter un attribut" pour en créer.
+            Aucun attribut. Cliquez sur "Ajouter un attribut" pour en créer.
           </div>
 
           <div formArrayName="attributs">

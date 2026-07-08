@@ -207,6 +207,39 @@
                   <div class="invalid-feedback">Veuillez sélectionner un rôle.</div>
                 </div>
 
+                <!-- Profils Métier liés (VALIDATEUR_STRUCTURE uniquement) -->
+                <div class="col-12" *ngIf="isValidateurStructure">
+                  <label class="form-label">
+                    Profils Métier supervisés <span class="text-danger">*</span>
+                    <span class="badge ms-2 text-bg-primary" *ngIf="selectedPmIds.size > 0">{{ selectedPmIds.size }} sélectionné(s)</span>
+                  </label>
+                  <div class="alert alert-info py-2 small mb-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Ce validateur ne verra que les demandes des profils métier sélectionnés.
+                  </div>
+                  <div *ngIf="profilsMetierList.length === 0" class="text-muted small fst-italic">
+                    Aucun profil métier disponible.
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-12 col-md-6" *ngFor="let pm of profilsMetierList">
+                      <div class="pm-card" [class.selected]="isPmSelected(pm.id)" (click)="togglePm(pm.id)">
+                        <i class="bi me-2"
+                           [class.bi-check-square-fill]="isPmSelected(pm.id)"
+                           [class.bi-square]="!isPmSelected(pm.id)"
+                           [class.text-primary]="isPmSelected(pm.id)"
+                           [class.text-muted]="!isPmSelected(pm.id)"></i>
+                        <div>
+                          <div class="fw-semibold small">{{ pm.prenom }} {{ pm.nom }}</div>
+                          <div class="text-muted" style="font-size:0.75rem">{{ pm.post }} — {{ pm.email }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-danger small mt-1" *ngIf="submitted && isValidateurStructure && selectedPmIds.size === 0">
+                    Veuillez sélectionner au moins un profil métier.
+                  </div>
+                </div>
+
               </div>
 
               <div class="d-flex justify-content-end gap-2 mt-4">

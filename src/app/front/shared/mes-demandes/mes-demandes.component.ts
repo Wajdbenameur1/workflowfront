@@ -55,19 +55,21 @@ export class MesDemandesComponent implements OnInit {
 
   statusClass(status: string): string {
     switch (status) {
-      case 'ATTENTE': return 'text-bg-warning';
-      case 'VALIDE':  return 'text-bg-success';
-      case 'REJETE':  return 'text-bg-danger';
-      default:        return 'text-bg-secondary';
+      case 'ATTENTE':             return 'text-bg-warning';
+      case 'VALIDE_VERIFICATEUR': return 'text-bg-info';
+      case 'VALIDE':              return 'text-bg-success';
+      case 'REJETE':              return 'text-bg-danger';
+      default:                    return 'text-bg-secondary';
     }
   }
 
   statusLabel(status: string): string {
     switch (status) {
-      case 'ATTENTE': return 'En attente';
-      case 'VALIDE':  return 'Validée';
-      case 'REJETE':  return 'Rejetée';
-      default:        return status;
+      case 'ATTENTE':             return 'En attente';
+      case 'VALIDE_VERIFICATEUR': return 'Validé (vérificateur)';
+      case 'VALIDE':              return 'Validée';
+      case 'REJETE':              return 'Rejetée';
+      default:                    return status;
     }
   }
 

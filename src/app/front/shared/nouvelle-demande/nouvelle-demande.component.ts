@@ -38,7 +38,8 @@ export class NouvelleDemandComponent {
 
   referentielItems: ReferentielItem[] = [];
   attributTypes:    string[]          = [];
-  segmentsDisponibles: any[]          = [];   // pour marché : segments + sousSegment
+  segmentsDisponibles: any[]          = [];
+  tablesDisponibles:   any[]          = [];   // données brutes des tables pour affichage riche
   selectedSegmentIds: Set<number>     = new Set();
 
   readonly types: { label: string; value: TypeDemande; icon: string; description: string }[] = [
@@ -147,6 +148,10 @@ export class NouvelleDemandComponent {
     return map[this.selectedPartie ?? 'agence'] ?? this.agenceForm;
   }
 
+  getTableBrute(id: number): any {
+    return this.tablesDisponibles.find(t => t.id === id);
+  }
+
   get dashboardRoute(): string {
     return this.profil === 'validateurStructure'
       ? '/validateurStructure/dashboard' : '/profilMetier/dashboard';
@@ -187,6 +192,12 @@ export class NouvelleDemandComponent {
     }
     this.errorMsg = '';
     this.isLoadingRef = true;
+
+    // Charger types d'attributs si table
+    if (this.selectedPartie === 'table') {
+      this.loadAttributTypes();
+    }
+
     this.demSvc.getById(this.selectedPartie!, this.selectedItemId).subscribe({
       next: (data) => {
         this.isLoadingRef = false;
@@ -203,6 +214,11 @@ export class NouvelleDemandComponent {
       next:  (items) => { this.referentielItems = items; this.isLoadingRef = false; },
       error: ()      => { this.isLoadingRef = false; this.errorMsg = 'Erreur chargement liste.'; }
     });
+    // Charger les données brutes des tables pour affichage riche
+    if (this.selectedPartie === 'table') {
+      this.demSvc.getSegmentsWithSousSegment(); // réutiliser l'http
+      this.demSvc.getRawTables().subscribe({ next: (t) => this.tablesDisponibles = t, error: () => {} });
+    }
   }
 
   loadAttributTypes(): void {
@@ -248,7 +264,21 @@ export class NouvelleDemandComponent {
       case 'segment':
         this.segmentForm.patchValue({ code: data.code, libelle: data.libelle }); break;
       case 'table':
-        this.tableForm.patchValue({ nomAncien: data.nomAncien, nomNouvelle: data.nomNouvelle }); break;
+        // nomAncien = nom actuel de la table (readonly), nomNouvelle = vide pour saisie
+        this.tableForm.patchValue({
+          nomAncien:   data.nomAncien || data.nomNouvelle,  // nom actuel affiché en lecture seule
+          nomNouvelle: '',                                   // vide, l'utilisateur saisit le nouveau nom
+        });
+        // Pré-remplir les attributs
+        if (data.attributs && Array.isArray(data.attributs)) {
+          data.attributs.forEach((attr: any) => {
+            this.attributsArray.push(this.fb.group({
+              nom:  [attr.nom,  Validators.required],
+              type: [attr.type, Validators.required],
+            }));
+          });
+        }
+        break;
     }
   }
 

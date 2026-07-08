@@ -32,6 +32,7 @@ import { ValidateurStructureDashboardComponent } from './front/ValidateurStructu
 import { ValidateurStructureProfileComponent } from './front/ValidateurStructure/profile/profile.component';
 import { NouvelleDemandVsComponent } from './front/ValidateurStructure/nouvelle-demande/nouvelle-demande-vs.component';
 import { MesDemandesVsComponent } from './front/ValidateurStructure/mes-demandes/mes-demandes-vs.component';
+import { ValidationDemandesComponent } from './front/ValidateurStructure/validation-demandes/validation-demandes.component';
 
 // Shared front
 import { NouvelleDemandComponent } from './front/shared/nouvelle-demande/nouvelle-demande.component';
@@ -62,6 +63,7 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     ValidateurStructureProfileComponent,
     NouvelleDemandVsComponent,
     MesDemandesVsComponent,
+    ValidationDemandesComponent,
     // ProfileMetier nouvelle demande
     NouvelleDemandePmComponent,
     MesDemandesPmComponent,

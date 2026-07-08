@@ -13,6 +13,10 @@ export class UserService {
     return this.http.get<User[]>(this.apiUrl);
   }
 
+  getAllProfilsMetier(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/profils-metier`);
+  }
+
   getById(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
   }

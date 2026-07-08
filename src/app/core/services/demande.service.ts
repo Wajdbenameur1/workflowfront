@@ -19,6 +19,23 @@ export class DemandeService {
     return this.http.get<DemandeDto[]>(`${this.apiUrl}/user/${userId}`);
   }
 
+  findByVerificateur(verificateurId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.apiUrl}/verificateur/${verificateurId}`);
+  }
+
+  validerParVerificateur(id: number): Observable<DemandeDto> {
+    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-verificateur`, {});
+  }
+
+  rejeter(id: number): Observable<DemandeDto> {
+    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/rejeter`, {});
+  }
+
+  /** Charge les tables avec tous leurs champs (pour affichage riche dans la liste) */
+  getRawTables(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.refUrl}/tables`);
+  }
+
   /** Charge les segments avec leur sous-segment pour la sélection dans un marché */
   getSegmentsWithSousSegment(): Observable<any[]> {
     return this.http.get<any[]>(`${this.refUrl}/segments`);
@@ -59,7 +76,7 @@ export class DemandeService {
       case 'specialite':return `[${item.codeSpecialite}] ${item.libelle}`;
       case 'produit':   return item.libelle;
       case 'segment':   return `[${item.code}] ${item.libelle}`;
-      case 'table':     return item.nomAncien;
+      case 'table':     return item.nomNouvelle || item.nomAncien || `Table #${item.id}`;
       default:          return item.libelle ?? item.nom ?? String(item.id);
     }
   }

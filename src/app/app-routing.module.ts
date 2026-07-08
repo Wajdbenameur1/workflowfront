@@ -22,6 +22,7 @@ import { ValidateurStructureDashboardComponent } from './front/ValidateurStructu
 import { ValidateurStructureProfileComponent } from './front/ValidateurStructure/profile/profile.component';
 import { NouvelleDemandVsComponent } from './front/ValidateurStructure/nouvelle-demande/nouvelle-demande-vs.component';
 import { MesDemandesVsComponent } from './front/ValidateurStructure/mes-demandes/mes-demandes-vs.component';
+import { ValidationDemandesComponent } from './front/ValidateurStructure/validation-demandes/validation-demandes.component';
 
 import { AuthGuard } from './core/guards/auth.guard';
 import { RoleGuard } from './core/guards/role.guard';
@@ -79,10 +80,11 @@ const routes: Routes = [
     data: { roles: ['VALIDATEUR_STRUCTURE'] },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard',        component: ValidateurStructureDashboardComponent },
-      { path: 'profile',          component: ValidateurStructureProfileComponent },
-      { path: 'nouvelle-demande', component: NouvelleDemandVsComponent },
-      { path: 'mes-demandes',     component: MesDemandesVsComponent },
+      { path: 'dashboard',             component: ValidateurStructureDashboardComponent },
+      { path: 'profile',               component: ValidateurStructureProfileComponent },
+      { path: 'nouvelle-demande',      component: NouvelleDemandVsComponent },
+      { path: 'mes-demandes',          component: MesDemandesVsComponent },
+      { path: 'validation-demandes',   component: ValidationDemandesComponent },
     ]
   },
 

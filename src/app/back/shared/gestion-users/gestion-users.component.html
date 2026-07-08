@@ -1,0 +1,228 @@
+<div class="admin-shell">
+  <div class="sidebar-backdrop" [class.show]="sidebarOpen" (click)="closeSidebar()"></div>
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <a class="brand-mark" [routerLink]="dashboardRoute">
+        <div class="brand-logo-wrap"><img src="images/png/logoAttijari.png" alt="Attijari Bank" class="brand-logo-full"></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">{{ adminRole === 'adminVerif' ? 'Admin Vérificateur' : 'Admin Approbateur' }}</span>
+      <a class="nav-link" [routerLink]="dashboardRoute" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
+      </a>
+      <a class="nav-link active" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Utilisateurs</span>
+      </a>
+      <a class="nav-link" [routerLink]="addUserRoute" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-person-plus"></i></span><span class="nav-text">Nouvel utilisateur</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span><span class="sidebar-footer-text">Système opérationnel</span></div>
+  </aside>
+
+  <div class="admin-main">
+    <nav class="navbar admin-navbar navbar-expand bg-white">
+      <div class="container-fluid px-3 px-lg-4">
+        <button class="sidebar-toggle me-2" (click)="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="navbar-actions ms-auto">
+          <button class="icon-button" (click)="toggleTheme()">
+            <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
+          </button>
+          <div class="dropdown">
+            <button class="profile-button dropdown-toggle" data-bs-toggle="dropdown">
+              <img class="avatar-img avatar-sm" src="images/avatar/avatar.jpg" alt="">
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item text-danger" (click)="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dashboard-content">
+      <div class="container-fluid px-3 px-lg-4 py-4">
+
+        <!-- En-tête -->
+        <div class="page-heading mb-4">
+          <div class="page-heading-copy">
+            <span class="page-icon"><i class="bi bi-people"></i></span>
+            <div>
+              <p class="eyebrow mb-1">Gestion</p>
+              <h1 class="h3 mb-1">Utilisateurs</h1>
+              <p class="text-muted mb-0">{{ users.length }} utilisateur(s) enregistré(s)</p>
+            </div>
+          </div>
+          <div class="heading-actions">
+            <a class="btn btn-primary btn-sm" [routerLink]="addUserRoute">
+              <i class="bi bi-person-plus me-1"></i> Nouvel utilisateur
+            </a>
+          </div>
+        </div>
+
+        <!-- Alertes -->
+        <div class="alert alert-success d-flex gap-2 align-items-center mb-3" *ngIf="successMsg">
+          <i class="bi bi-check-circle-fill"></i><span>{{ successMsg }}</span>
+        </div>
+        <div class="alert alert-danger mb-3" *ngIf="errorMsg">
+          <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+        </div>
+
+        <!-- Filtres -->
+        <div class="panel mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" type="search" placeholder="Rechercher nom, email, poste…" [(ngModel)]="searchTerm">
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <select class="form-select" [(ngModel)]="filterRole">
+                <option value="">Tous les rôles</option>
+                <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+              </select>
+            </div>
+            <div class="col-auto ms-md-auto text-muted small">{{ filtered.length }} résultat(s)</div>
+          </div>
+        </div>
+
+        <!-- Chargement -->
+        <div class="text-center py-5" *ngIf="isLoading">
+          <span class="spinner-border text-primary"></span>
+          <p class="text-muted mt-2">Chargement…</p>
+        </div>
+
+        <!-- Tableau -->
+        <div class="panel p-0" *ngIf="!isLoading">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Utilisateur</th>
+                  <th>Poste</th>
+                  <th>Rôle</th>
+                  <th class="text-end pe-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let u of filtered">
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-circle">{{ u.prenom[0] }}{{ u.nom[0] }}</div>
+                      <div>
+                        <div class="fw-semibold small">{{ u.prenom }} {{ u.nom }}</div>
+                        <div class="text-muted" style="font-size:0.78rem">{{ u.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="small text-muted">{{ u.post }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="roleBadgeClass(u.role)">
+                      {{ roleLabel[u.role] }}
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(u)" title="Modifier">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(u)" title="Supprimer">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="filtered.length === 0">
+                  <td colspan="4" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox d-block fs-2 mb-1"></i>Aucun utilisateur trouvé.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+    <footer class="admin-footer"><div class="container-fluid px-3 px-lg-4"><span>© 2026 Attijari Bank</span></div></footer>
+  </div>
+</div>
+
+<!-- ── Modal Édition ── -->
+<div class="modal-backdrop-custom" *ngIf="editingUser" (click)="closeEdit()"></div>
+<div class="modal-custom" *ngIf="editingUser">
+  <div class="modal-custom-content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Modifier l'utilisateur</h5>
+      <button class="btn-close" (click)="closeEdit()"></button>
+    </div>
+    <form [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Prénom <span class="text-danger">*</span></label>
+          <input class="form-control" formControlName="prenom"
+            [class.is-invalid]="editSubmitted && editForm.get('prenom')?.invalid">
+          <div class="invalid-feedback">Requis.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Nom <span class="text-danger">*</span></label>
+          <input class="form-control" formControlName="nom"
+            [class.is-invalid]="editSubmitted && editForm.get('nom')?.invalid">
+          <div class="invalid-feedback">Requis.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Poste <span class="text-danger">*</span></label>
+          <input class="form-control" formControlName="post"
+            [class.is-invalid]="editSubmitted && editForm.get('post')?.invalid">
+          <div class="invalid-feedback">Requis.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input class="form-control" type="email" formControlName="email"
+            [class.is-invalid]="editSubmitted && editForm.get('email')?.invalid">
+          <div class="invalid-feedback">Email invalide.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Rôle <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="role"
+            [class.is-invalid]="editSubmitted && editForm.get('role')?.invalid">
+            <option value="">-- Sélectionner --</option>
+            <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+          </select>
+          <div class="invalid-feedback">Requis.</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeEdit()">Annuler</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isUpdating">
+          <span *ngIf="isUpdating" class="spinner-border spinner-border-sm me-1"></span>
+          <i class="bi bi-check-lg" *ngIf="!isUpdating"></i>
+          {{ isUpdating ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal Confirmation Suppression ── -->
+<div class="modal-backdrop-custom" *ngIf="deletingUser" (click)="cancelDelete()"></div>
+<div class="modal-custom" *ngIf="deletingUser">
+  <div class="modal-custom-content">
+    <div class="text-center py-2">
+      <i class="bi bi-exclamation-triangle-fill text-danger fs-1 d-block mb-3"></i>
+      <h5>Supprimer cet utilisateur ?</h5>
+      <p class="text-muted mb-4">
+        <strong>{{ deletingUser.prenom }} {{ deletingUser.nom }}</strong> ({{ deletingUser.email }})<br>
+        Cette action est irréversible.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <button class="btn btn-outline-secondary" (click)="cancelDelete()">Annuler</button>
+        <button class="btn btn-danger" [disabled]="isDeleting" (click)="doDelete()">
+          <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1"></span>
+          <i class="bi bi-trash" *ngIf="!isDeleting"></i>
+          {{ isDeleting ? 'Suppression…' : 'Confirmer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

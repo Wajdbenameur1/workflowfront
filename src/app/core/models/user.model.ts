@@ -11,6 +11,7 @@ export interface User {
   post: string;
   email: string;
   role: RoleType;
+  profilsMetierIds: number[];
 }
 
 export interface CreateUserRequest {
@@ -20,4 +21,5 @@ export interface CreateUserRequest {
   email: string;
   password: string;
   role: RoleType;
+  profilsMetierIds: number[];
 }
