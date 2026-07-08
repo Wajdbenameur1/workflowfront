@@ -1124,3 +1124,17 @@ html[data-theme="dark"]  { color-scheme: dark; }
     justify-content: center;
   }
 }
+
+/* ── Notification badge ── */
+.notif-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.6rem;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  line-height: 16px;
+  border-radius: 99px;
+  pointer-events: none;
+}

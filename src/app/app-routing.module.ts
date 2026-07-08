@@ -9,10 +9,12 @@ import { AdminVerifProfileComponent } from './back/adminVerif/profile/profile.co
 import { AddUserComponent } from './back/adminVerif/add-user/add-user.component';
 import { UsersComponent } from './back/adminVerif/users/users.component';
 import { UserDetailsComponent } from './back/adminVerif/user-details/user-details.component';
+import { AdminVerifValidationDemandesComponent } from './back/adminVerif/validation-demandes/validation-demandes.component';
 
 import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
 import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
 import { UsersListApprobComponent } from './back/adminApprob/users-list/users-list.component';
+import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
 import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
 
 import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard/dashboard.component';
@@ -41,11 +43,12 @@ const routes: Routes = [
     data: { roles: ['ADMIN_VERIFICATEUR'] },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard',  component: AdminVerifDashboardComponent },
-      { path: 'profile',    component: AdminVerifProfileComponent },
-      { path: 'add-user',   component: AddUserComponent },
-      { path: 'users',      component: UsersListVerifComponent },
-      { path: 'users/:id',  component: UserDetailsComponent },
+      { path: 'dashboard',            component: AdminVerifDashboardComponent },
+      { path: 'profile',              component: AdminVerifProfileComponent },
+      { path: 'add-user',             component: AddUserComponent },
+      { path: 'users',                component: UsersListVerifComponent },
+      { path: 'users/:id',            component: UserDetailsComponent },
+      { path: 'validation-demandes',  component: AdminVerifValidationDemandesComponent },
     ]
   },
 
@@ -56,9 +59,10 @@ const routes: Routes = [
     data: { roles: ['ADMIN_APPROBATEUR'] },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: AdminApprobDashboardComponent },
-      { path: 'profile',   component: AdminApprobProfileComponent },
-      { path: 'users',     component: UsersListApprobComponent },
+      { path: 'dashboard',           component: AdminApprobDashboardComponent },
+      { path: 'profile',             component: AdminApprobProfileComponent },
+      { path: 'users',               component: UsersListApprobComponent },
+      { path: 'validation-demandes', component: AdminApprobValidationDemandesComponent },
     ]
   },
 

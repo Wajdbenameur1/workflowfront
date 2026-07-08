@@ -31,12 +31,20 @@ export class DemandeService {
     return this.http.get<DemandeDto[]>(`${this.apiUrl}/admin-verif`);
   }
 
+  findForAdminApprob(): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.apiUrl}/admin-approb`);
+  }
+
   validerParVerificateur(id: number): Observable<DemandeDto> {
     return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-verificateur`, {});
   }
 
   validerParAdminVerif(id: number): Observable<DemandeDto> {
     return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-admin-verif`, {});
+  }
+
+  validerParAdminApprob(id: number): Observable<DemandeDto> {
+    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-admin-approb`, {});
   }
 
   rejeter(id: number): Observable<DemandeDto> {

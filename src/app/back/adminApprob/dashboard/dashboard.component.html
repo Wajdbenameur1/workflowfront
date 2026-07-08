@@ -11,6 +11,9 @@
       <a class="nav-link" routerLink="/adminApprob/dashboard" routerLinkActive="active">
         <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
       </a>
+      <a class="nav-link" routerLink="/adminApprob/validation-demandes" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-clipboard2-check"></i></span><span class="nav-text">Approuver les demandes</span>
+      </a>
       <a class="nav-link" routerLink="/adminApprob/users" routerLinkActive="active">
         <span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Utilisateurs</span>
       </a>
@@ -38,6 +41,21 @@
           <button class="icon-button" (click)="toggleTheme()">
             <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
           </button>
+          <div class="dropdown">
+            <button class="icon-button position-relative" data-bs-toggle="dropdown" (click)="markAllRead()">
+              <span class="notification-dot" *ngIf="unreadCount > 0"></span>
+              <i class="bi bi-bell"></i>
+              <span class="badge bg-danger rounded-pill notif-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notification-menu">
+              <div class="dropdown-header">Notifications</div>
+              <div *ngIf="notifications.length === 0" class="dropdown-item text-muted small">Aucune notification</div>
+              <a class="dropdown-item" *ngFor="let n of notifications" [routerLink]="n.link">
+                <span class="notification-title">{{ n.title }}</span>
+                <span class="notification-time d-block text-muted small">{{ n.time }}</span>
+              </a>
+            </div>
+          </div>
           <div class="dropdown">
             <button class="profile-button dropdown-toggle" data-bs-toggle="dropdown">
               <img class="avatar-img avatar-sm" src="images/avatar/avatar.jpg" alt="Admin">

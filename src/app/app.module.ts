@@ -19,11 +19,13 @@ import { AddUserComponent } from './back/adminVerif/add-user/add-user.component'
 import { UsersComponent } from './back/adminVerif/users/users.component';
 import { UserDetailsComponent } from './back/adminVerif/user-details/user-details.component';
 import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
+import { AdminVerifValidationDemandesComponent } from './back/adminVerif/validation-demandes/validation-demandes.component';
 
 // adminApprob (back)
 import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
 import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
 import { UsersListApprobComponent } from './back/adminApprob/users-list/users-list.component';
+import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
 
 // Shared back
 import { GestionUsersComponent } from './back/shared/gestion-users/gestion-users.component';
@@ -58,10 +60,12 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     UsersComponent,
     UserDetailsComponent,
     UsersListVerifComponent,
+    AdminVerifValidationDemandesComponent,
     // adminApprob
     AdminApprobDashboardComponent,
     AdminApprobProfileComponent,
     UsersListApprobComponent,
+    AdminApprobValidationDemandesComponent,
     // Shared back
     GestionUsersComponent,
     // ProfileMetier
