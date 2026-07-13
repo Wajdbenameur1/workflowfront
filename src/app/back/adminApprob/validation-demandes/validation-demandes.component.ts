@@ -4,6 +4,7 @@ import { DemandeService } from '../../../core/services/demande.service';
 import { StatutService } from '../../../core/services/statut.service';
 import { DemandeDto } from '../../../core/models/demande.model';
 import { RoleType } from '../../../core/models/user.model';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-adminapprob-validation-demandes',
@@ -14,6 +15,7 @@ export class AdminApprobValidationDemandesComponent implements OnInit {
   auth            = inject(AuthService);
   private demSvc  = inject(DemandeService);
   statutSvc       = inject(StatutService);
+  private notifService = inject(NotificationService);
 
   user        = this.auth.getCurrentUser();
   sidebarOpen = true;
@@ -59,6 +61,7 @@ export class AdminApprobValidationDemandesComponent implements OnInit {
       next: (d) => {
         this.processingId = null;
         this.actionMsg = `Demande #D-${d.id} approuvée.`;
+        this.notifyOwner(d, 'approuvée', 'approuvée');
         this.loadDemandes();
       },
       error: () => { this.processingId = null; this.errorMsg = 'Erreur lors de l\'approbation.'; }
@@ -72,6 +75,7 @@ export class AdminApprobValidationDemandesComponent implements OnInit {
       next: (d) => {
         this.processingId = null;
         this.actionMsg = `Demande #D-${d.id} rejetée.`;
+        this.notifyOwner(d, 'rejetée', 'rejetée');
         this.loadDemandes();
       },
       error: () => { this.processingId = null; this.errorMsg = 'Erreur lors du rejet.'; }
@@ -105,6 +109,17 @@ export class AdminApprobValidationDemandesComponent implements OnInit {
       commentaire: 'Commentaire', nomAncien: 'Nom actuel', nomNouvelle: 'Nouveau nom',
     };
     return m[key] ?? key;
+  }
+
+  private notifyOwner(demande: DemandeDto, actionLabel: string, detail: string): void {
+    if (!demande?.userId) return;
+    const statusLabel = this.statutSvc.label(demande.status, this.role);
+    this.notifService.notifyUser(
+      demande.userId,
+      `Demande ${actionLabel}`,
+      `La demande #D-${demande.id} a été ${detail} avec le statut ${statusLabel}.`,
+      '/profilMetier/mes-demandes'
+    ).subscribe();
   }
 
   statusClass(s: string): string { return this.statutSvc.badgeClass(s, this.role); }

@@ -44,18 +44,35 @@
             <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
           </button>
           <div class="dropdown">
-            <button class="icon-button position-relative" data-bs-toggle="dropdown" (click)="markAllRead()">
-              <span class="notification-dot" *ngIf="unreadCount > 0"></span>
+            <button class="icon-button position-relative" data-bs-toggle="dropdown" aria-label="Notifications">
               <i class="bi bi-bell"></i>
-              <span class="badge bg-danger rounded-pill notif-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+              <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
             </button>
             <div class="dropdown-menu dropdown-menu-end notification-menu">
-              <div class="dropdown-header">Notifications</div>
-              <div *ngIf="notifications.length === 0" class="dropdown-item text-muted small">Aucune notification</div>
-              <a class="dropdown-item" *ngFor="let n of notifications" [routerLink]="n.link">
-                <span class="notification-title">{{ n.title }}</span>
-                <span class="notification-time d-block text-muted small">{{ n.time }}</span>
-              </a>
+              <div class="dropdown-header">
+                <span><i class="bi bi-bell me-1"></i>Notifications
+                  <span *ngIf="unreadCount > 0" class="ms-1" style="color:var(--atj-red);font-weight:700">· {{ unreadCount }}</span>
+                </span>
+                <button class="btn btn-link btn-sm p-0" (click)="markAllRead()" *ngIf="unreadCount > 0">
+                  Tout lire
+                </button>
+              </div>
+              <div *ngIf="notifications.length === 0" class="dropdown-item text-muted small py-3 text-center">
+                <i class="bi bi-bell-slash d-block mb-1" style="font-size:1.4rem;opacity:0.35"></i>Aucune notification
+              </div>
+              <div class="notif-item" [class.notif-unread]="!n.read" *ngFor="let n of notifications">
+                <a [routerLink]="n.link" class="notif-link"
+                   (click)="notifService.markRead(n.id).subscribe()">
+                  <span class="notification-title">{{ n.title }}</span>
+                  <span class="notification-time">{{ n.message }}</span>
+                  <span class="notification-time" style="font-size:0.7rem;opacity:0.6">
+                    <i class="bi bi-clock me-1"></i>{{ n.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </span>
+                </a>
+                <button class="notif-delete" (click)="notifService.delete(n.id).subscribe(); $event.stopPropagation()" title="Supprimer">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div class="dropdown">

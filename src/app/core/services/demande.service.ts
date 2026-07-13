@@ -1,103 +1,97 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { CreateDemandeRequest, DemandeDto, PartieDemande, ReferentielItem } from '../models/demande.model';
+import { DemandeDto, DemandeDetailDto, PartieDemande, TypeDemande } from '../models/demande.model';
+
+export interface CreateDemandePayload {
+  type: TypeDemande;
+  partie: PartieDemande;
+  partieId: number | null;
+  userId: number;
+  formData: Record<string, string> | null;
+  attributs: { nom: string; type: string }[] | null;
+  sousSegments: { code: string; libelle: string }[] | null;
+  segmentIds: number[] | null;
+  nouveauxSegments: { code: string; libelle: string; sousCode: string; sousLibelle: string }[] | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class DemandeService {
-  private readonly apiUrl = 'http://localhost:8081/api/demandes';
-  private readonly refUrl = 'http://localhost:8081/api/referentiel';
 
-  constructor(private http: HttpClient) {}
+  private readonly api = 'http://localhost:8081/api/demandes';
+  private readonly refApi = 'http://localhost:8081/api';
+  private http = inject(HttpClient);
 
-  create(req: CreateDemandeRequest): Observable<DemandeDto> {
-    return this.http.post<DemandeDto>(this.apiUrl, req);
-  }
-
-  getDetail(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
-  }
-
-  findByUser(userId: number): Observable<DemandeDto[]> {
-    return this.http.get<DemandeDto[]>(`${this.apiUrl}/user/${userId}`);
-  }
-
-  findByVerificateur(verificateurId: number): Observable<DemandeDto[]> {
-    return this.http.get<DemandeDto[]>(`${this.apiUrl}/verificateur/${verificateurId}`);
-  }
-
+  // ── Listes par rôle ──────────────────────────────────────────────
   findForAdminVerif(): Observable<DemandeDto[]> {
-    return this.http.get<DemandeDto[]>(`${this.apiUrl}/admin-verif`);
+    return this.http.get<DemandeDto[]>(`${this.api}/admin-verif`);
   }
-
   findForAdminApprob(): Observable<DemandeDto[]> {
-    return this.http.get<DemandeDto[]>(`${this.apiUrl}/admin-approb`);
+    return this.http.get<DemandeDto[]>(`${this.api}/admin-approb`);
+  }
+  findForValidateurStructure(): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/validateur-structure`);
+  }
+  findByUser(userId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/user/${userId}`);
+  }
+  findByVerificateur(userId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/verificateur/${userId}`);
+  }
+  findValidateurMesDemandes(userId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/validateur-structure/${userId}/mes-demandes`);
+  }
+  findAdminApprobMesDemandes(): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/admin-approb/mes-demandes`);
   }
 
-  validerParVerificateur(id: number): Observable<DemandeDto> {
-    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-verificateur`, {});
+  // ── Détail ───────────────────────────────────────────────────────
+  getDetail(id: number): Observable<DemandeDetailDto> {
+    return this.http.get<DemandeDetailDto>(`${this.api}/${id}/detail`);
   }
 
+  // ── Actions ──────────────────────────────────────────────────────
   validerParAdminVerif(id: number): Observable<DemandeDto> {
-    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-admin-verif`, {});
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verif`, {});
   }
-
   validerParAdminApprob(id: number): Observable<DemandeDto> {
-    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/valider-admin-approb`, {});
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, {});
   }
-
+  validerParValidateurStructure(id: number): Observable<DemandeDto> {
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-structure`, {});
+  }
+  validerParVerificateur(id: number): Observable<DemandeDto> {
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verificateur`, {});
+  }
   rejeter(id: number): Observable<DemandeDto> {
-    return this.http.put<DemandeDto>(`${this.apiUrl}/${id}/rejeter`, {});
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/rejeter`, {});
   }
 
-  /** Charge les tables avec tous leurs champs (pour affichage riche dans la liste) */
-  getRawTables(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.refUrl}/tables`);
+  // ── Création ─────────────────────────────────────────────────────
+  create(payload: CreateDemandePayload): Observable<DemandeDto> {
+    return this.http.post<DemandeDto>(this.api, payload);
   }
 
-  /** Charge les segments avec leur sous-segment pour la sélection dans un marché */
-  getSegmentsWithSousSegment(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.refUrl}/segments`);
-  }
-
-  /** Charge les types distincts d'attributs existants en base */
-  getAttributTypes(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.refUrl}/attribut-types`);
-  }
-
-  /** Charge la liste des éléments existants pour une partie donnée */
-  getReferentiel(partie: PartieDemande): Observable<ReferentielItem[]> {
-    const endpoint = this.endpointFor(partie);
-    return this.http.get<any[]>(`${this.refUrl}/${endpoint}`).pipe(
-      map(items => items.map(i => ({ id: i.id, label: this.labelFor(partie, i) })))
+  // ── Référentiel ──────────────────────────────────────────────────
+  getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string }[]> {
+    return this.http.get<{ id: number; label: string }[]>(
+      `${this.refApi}/referentiel/${partie}s`
     );
   }
 
-  /** Charge les données complètes d'un élément pour pré-remplir le formulaire */
   getById(partie: PartieDemande, id: number): Observable<any> {
-    return this.http.get<any>(`${this.refUrl}/${this.endpointFor(partie)}/${id}`);
+    return this.http.get<any>(`${this.refApi}/referentiel/${partie}s/${id}`);
   }
 
-  private endpointFor(partie: PartieDemande): string {
-    const map: Record<string, string> = {
-      agence: 'agences', metier: 'agences', table: 'tables',
-      marche: 'marches', operation: 'operations',
-      specialite: 'specialites', produit: 'produits', segment: 'segments',
-    };
-    return map[partie] ?? partie + 's';
+  getAttributTypes(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.refApi}/referentiel/attribut-types`);
   }
 
-  private labelFor(partie: PartieDemande, item: any): string {
-    switch (partie) {
-      case 'agence':    return `[${item.codeAgence}] ${item.nom}`;
-      case 'marche':    return item.libelle;
-      case 'operation': return `[${item.categorie}] ${item.libelle}`;
-      case 'specialite':return `[${item.codeSpecialite}] ${item.libelle}`;
-      case 'produit':   return item.libelle;
-      case 'segment':   return `[${item.code}] ${item.libelle}`;
-      case 'table':     return item.nomNouvelle || item.nomAncien || `Table #${item.id}`;
-      default:          return item.libelle ?? item.nom ?? String(item.id);
-    }
+  getSegmentsWithSousSegment(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.refApi}/referentiel/segments`);
+  }
+
+  getRawTables(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.refApi}/referentiel/tables`);
   }
 }

@@ -4,6 +4,7 @@ import { DemandeService } from '../../../core/services/demande.service';
 import { StatutService } from '../../../core/services/statut.service';
 import { DemandeDto } from '../../../core/models/demande.model';
 import { RoleType } from '../../../core/models/user.model';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-validation-demandes',
@@ -14,6 +15,7 @@ export class ValidationDemandesComponent implements OnInit {
   auth            = inject(AuthService);
   private demSvc  = inject(DemandeService);
   statutSvc       = inject(StatutService);
+  private notifService = inject(NotificationService);
 
   user            = this.auth.getCurrentUser();
   get role(): RoleType | null { return this.user?.role ?? null; }
@@ -62,6 +64,7 @@ export class ValidationDemandesComponent implements OnInit {
       next: (d) => {
         this.processingId = null;
         this.actionMsg = `Demande #D-${d.id} validée.`;
+        this.notifyOwner(d, 'validée', 'validée');
         this.loadDemandes();
       },
       error: () => { this.processingId = null; this.errorMsg = 'Erreur lors de la validation.'; }
@@ -75,10 +78,22 @@ export class ValidationDemandesComponent implements OnInit {
       next: (d) => {
         this.processingId = null;
         this.actionMsg = `Demande #D-${d.id} rejetée.`;
+        this.notifyOwner(d, 'rejetée', 'rejetée');
         this.loadDemandes();
       },
       error: () => { this.processingId = null; this.errorMsg = 'Erreur lors du rejet.'; }
     });
+  }
+
+  private notifyOwner(demande: DemandeDto, actionLabel: string, detail: string): void {
+    if (!demande?.userId) return;
+    const statusLabel = this.statutSvc.label(demande.status, this.role);
+    this.notifService.notifyUser(
+      demande.userId,
+      `Demande ${actionLabel}`,
+      `La demande #D-${demande.id} a été ${detail} avec le statut ${statusLabel}.`,
+      '/profilMetier/mes-demandes'
+    ).subscribe();
   }
 
   statusClass(s: string): string { return this.statutSvc.badgeClass(s, this.role); }

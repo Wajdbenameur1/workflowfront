@@ -81,7 +81,7 @@
           <div class="col-6 col-md-3">
             <div class="metric-card metric-primary">
               <div class="metric-top"><span class="metric-label">Validés (vérif. structure)</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_VERIFICATEUR' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
@@ -119,7 +119,7 @@
               <select class="form-select" [(ngModel)]="filterStatus">
                 <option value="">Tous les statuts</option>
                 <option value="ATTENTE">En attente</option>
-                <option value="VALIDE_VERIFICATEUR">Validé par Vérificateur Structure</option>
+                <option value="VALIDE_ADMIN_VERIFICATEUR">Validé par Vérificateur Structure</option>
                 <option value="VALIDE">Validé par Approbateur</option>
                 <option value="REJETE">Rejeté</option>
               </select>

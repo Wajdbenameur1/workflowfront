@@ -15,6 +15,7 @@ import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dash
 import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
 import { UsersListApprobComponent } from './back/adminApprob/users-list/users-list.component';
 import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
+import { MesDemandesApprobComponent } from './back/adminApprob/mes-demandes/mes-demandes-approb.component';
 import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
 
 import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard/dashboard.component';
@@ -63,6 +64,7 @@ const routes: Routes = [
       { path: 'profile',             component: AdminApprobProfileComponent },
       { path: 'users',               component: UsersListApprobComponent },
       { path: 'validation-demandes', component: AdminApprobValidationDemandesComponent },
+      { path: 'mes-demandes',        component: MesDemandesApprobComponent },
     ]
   },
 

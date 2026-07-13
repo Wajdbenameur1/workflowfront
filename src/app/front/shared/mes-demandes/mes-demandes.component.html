@@ -9,15 +9,17 @@
       </a>
     </div>
     <nav class="sidebar-nav">
-      <span class="nav-section-label">{{ profil === 'profilMetier' ? 'Profil Métier' : 'Validateur Structure' }}</span>
+      <span class="nav-section-label">{{ profilLabel }}</span>
       <a class="nav-link" [routerLink]="dashboardRoute" routerLinkActive="active">
         <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
       </a>
-      <a class="nav-link" [routerLink]="nouvelleDemandeRoute" routerLinkActive="active">
-        <span class="nav-icon"><i class="bi bi-file-earmark-plus"></i></span><span class="nav-text">Nouvelle demande</span>
-      </a>
+      <ng-container *ngIf="profil !== 'adminApprob'">
+        <a class="nav-link" [routerLink]="nouvelleDemandeRoute" routerLinkActive="active">
+          <span class="nav-icon"><i class="bi bi-file-earmark-plus"></i></span><span class="nav-text">Nouvelle demande</span>
+        </a>
+      </ng-container>
       <a class="nav-link active" routerLinkActive="active">
-        <span class="nav-icon"><i class="bi bi-list-check"></i></span><span class="nav-text">Mes demandes</span>
+        <span class="nav-icon"><i class="bi bi-list-check"></i></span><span class="nav-text">{{ pageTitle }}</span>
       </a>
       <span class="nav-section-label">Compte</span>
       <a class="nav-link" [routerLink]="dashboardRoute.replace('dashboard','profile')" routerLinkActive="active">
@@ -27,7 +29,7 @@
     <div class="sidebar-user">
       <img class="avatar-img avatar-md sidebar-user-avatar" src="images/avatar/avatar.jpg" alt="User">
       <strong>{{ user?.prenom }} {{ user?.nom }}</strong>
-      <small>{{ profil === 'profilMetier' ? 'Profil Métier' : 'Validateur Structure' }}</small>
+      <small>{{ profilLabel }}</small>
     </div>
     <div class="sidebar-footer"><span class="status-dot"></span><span class="sidebar-footer-text">Système opérationnel</span></div>
   </aside>
@@ -64,12 +66,12 @@
           <div class="page-heading-copy">
             <span class="page-icon"><i class="bi bi-list-check"></i></span>
             <div>
-              <p class="eyebrow mb-1">Mes demandes</p>
-              <h1 class="h3 mb-1">Suivi de mes demandes</h1>
+              <p class="eyebrow mb-1">{{ profilLabel }}</p>
+              <h1 class="h3 mb-1">{{ pageTitle }}</h1>
               <p class="text-muted mb-0">{{ demandes.length }} demande(s) au total</p>
             </div>
           </div>
-          <div class="heading-actions">
+          <div class="heading-actions" *ngIf="profil !== 'adminApprob'">
             <a class="btn btn-primary btn-sm" [routerLink]="nouvelleDemandeRoute">
               <i class="bi bi-plus-circle me-1"></i> Nouvelle demande
             </a>
@@ -81,13 +83,13 @@
           <div class="col-6 col-md-4">
             <div class="metric-card metric-warning">
               <div class="metric-top"><span class="metric-label">En attente</span><span class="metric-icon"><i class="bi bi-hourglass-split"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'ATTENTE' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:pendingStatus }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
             <div class="metric-card metric-success">
-              <div class="metric-top"><span class="metric-label">Validées</span><span class="metric-icon"><i class="bi bi-check-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE' }}</div>
+              <div class="metric-top"><span class="metric-label">Traitées</span><span class="metric-icon"><i class="bi bi-check-circle"></i></span></div>
+              <div class="metric-value">{{ demandes | countStatus:doneStatus }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
@@ -112,7 +114,7 @@
               <select class="form-select" [(ngModel)]="filterStatus">
                 <option value="">Tous les statuts</option>
                 <option value="ATTENTE">En attente</option>
-                <option value="VALIDE_VERIFICATEUR">Validé par Vérificateur Structure</option>
+                <option value="VALIDE_ADMIN_VERIFICATEUR">Validé par Vérificateur Structure</option>
                 <option value="VALIDE">Validé par Approbateur</option>
                 <option value="REJETE">Rejeté</option>
               </select>

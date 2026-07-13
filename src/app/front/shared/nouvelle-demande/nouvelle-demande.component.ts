@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { DemandeService } from '../../../core/services/demande.service';
 import { PartieDemande, ReferentielItem, TypeDemande } from '../../../core/models/demande.model';
+import { UserService } from '../../../core/services/user.service';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-nouvelle-demande',
@@ -17,6 +19,8 @@ export class NouvelleDemandComponent {
   private auth   = inject(AuthService);
   private demSvc = inject(DemandeService);
   private router = inject(Router);
+  private userSvc = inject(UserService);
+  private notifService = inject(NotificationService);
 
   sidebarOpen  = true;
   isDarkTheme  = false;
@@ -349,6 +353,22 @@ export class NouvelleDemandComponent {
         while (this.nouveauxSegmentsArray.length)  this.nouveauxSegmentsArray.removeAt(0);
         this.selectedSegmentIds.clear();
         this.submitted  = false;
+
+        this.userSvc.getAll().subscribe({
+          next: users => {
+            const recipients = users
+              .filter(u => u.id !== user.id && ['ADMIN_VERIFICATEUR', 'ADMIN_APPROBATEUR', 'VALIDATEUR_STRUCTURE'].includes(u.role))
+              .map(u => ({ userId: u.id, link: this.getValidationLink(u.role) }));
+            if (recipients.length) {
+              this.notifService.notifyUsers(
+                recipients,
+                'Nouvelle demande à valider',
+                `La demande #D-${d.id} a été soumise par ${user.prenom} ${user.nom}.`
+              ).subscribe();
+            }
+          }
+        });
+
         setTimeout(() => this.router.navigate([this.dashboardRoute]), 2000);
       },
       error: (err) => {
@@ -356,6 +376,15 @@ export class NouvelleDemandComponent {
         this.errorMsg  = err.error ?? 'Erreur lors de la création.';
       }
     });
+  }
+
+  private getValidationLink(role: string): string {
+    switch (role) {
+      case 'ADMIN_VERIFICATEUR': return '/adminVerif/validation-demandes';
+      case 'ADMIN_APPROBATEUR': return '/adminApprob/validation-demandes';
+      case 'VALIDATEUR_STRUCTURE': return '/validateurStructure/validation-demandes';
+      default: return '/dashboard';
+    }
   }
 
   /** Soumission directe SUPPRESSION (pas de formulaire) */

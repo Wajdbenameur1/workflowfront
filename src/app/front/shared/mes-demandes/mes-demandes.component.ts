@@ -11,7 +11,7 @@ import { RoleType } from '../../../core/models/user.model';
   styleUrls: ['./mes-demandes.component.scss'],
 })
 export class MesDemandesComponent implements OnInit {
-  @Input() profil: 'profilMetier' | 'validateurStructure' = 'profilMetier';
+  @Input() profil: 'profilMetier' | 'validateurStructure' | 'adminApprob' = 'profilMetier';
 
   auth           = inject(AuthService);
   private demSvc = inject(DemandeService);
@@ -34,7 +34,14 @@ export class MesDemandesComponent implements OnInit {
   ngOnInit(): void {
     if (!this.user) return;
     this.isLoading = true;
-    this.demSvc.findByUser(this.user.id).subscribe({
+
+    const load$ = this.profil === 'validateurStructure'
+      ? this.demSvc.findValidateurMesDemandes(this.user.id)
+      : this.profil === 'adminApprob'
+      ? this.demSvc.findAdminApprobMesDemandes()
+      : this.demSvc.findByUser(this.user.id);
+
+    load$.subscribe({
       next:  (d) => { this.demandes = d; this.isLoading = false; },
       error: ()  => { this.errorMsg = 'Impossible de charger les demandes.'; this.isLoading = false; }
     });
@@ -51,13 +58,38 @@ export class MesDemandesComponent implements OnInit {
   }
 
   get dashboardRoute(): string {
-    return this.profil === 'validateurStructure'
-      ? '/validateurStructure/dashboard' : '/profilMetier/dashboard';
+    if (this.profil === 'validateurStructure') return '/validateurStructure/dashboard';
+    if (this.profil === 'adminApprob') return '/adminApprob/dashboard';
+    return '/profilMetier/dashboard';
   }
 
   get nouvelleDemandeRoute(): string {
     return this.profil === 'validateurStructure'
       ? '/validateurStructure/nouvelle-demande' : '/profilMetier/nouvelle-demande';
+  }
+
+  get profilLabel(): string {
+    if (this.profil === 'validateurStructure') return 'Validateur Structure';
+    if (this.profil === 'adminApprob') return 'Admin Approbateur';
+    return 'Profil Métier';
+  }
+
+  get pageTitle(): string {
+    if (this.profil === 'validateurStructure') return 'Demandes supervisées';
+    if (this.profil === 'adminApprob') return 'Demandes à approuver';
+    return 'Mes demandes';
+  }
+
+  get pendingStatus(): string {
+    if (this.profil === 'validateurStructure') return 'ATTENTE';
+    if (this.profil === 'adminApprob') return 'VALIDE_ADMIN_APPROBATEUR';
+    return 'ATTENTE';
+  }
+
+  get doneStatus(): string {
+    if (this.profil === 'validateurStructure') return 'VALIDE_ADMIN_VERIFICATEUR';
+    if (this.profil === 'adminApprob') return 'VALIDE';
+    return 'VALIDE';
   }
 
   statusClass(status: string): string { return this.statutSvc.badgeClass(status, this.role); }

@@ -22,17 +22,16 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
   @HostBinding('class.sidebar-collapsed') get collapsed() { return !this.sidebarOpen; }
 
   ngOnInit(): void {
-    this.notifService.connect(['/topic/demandes/verificateur', '/topic/demandes/rejete']);
+    if (this.user?.id) this.notifService.loadForUser(this.user.id);
     this.sub.add(this.notifService.notifications.subscribe(n => this.notifications = n));
     this.sub.add(this.notifService.unreadCount.subscribe(c => this.unreadCount = c));
   }
 
-  ngOnDestroy(): void {
-    this.sub.unsubscribe();
-    this.notifService.disconnect();
-  }
+  ngOnDestroy(): void { this.sub.unsubscribe(); }
 
-  markAllRead(): void { this.notifService.markAllRead(); }
+  markAllRead() {
+    if (this.user?.id) this.notifService.markAllRead(this.user.id).subscribe();
+  }
   toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }
   closeSidebar()  { this.sidebarOpen = false; }
   toggleTheme()   {
