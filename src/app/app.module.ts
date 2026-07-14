@@ -27,6 +27,7 @@ import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.
 import { UsersListApprobComponent } from './back/adminApprob/users-list/users-list.component';
 import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
 import { MesDemandesApprobComponent } from './back/adminApprob/mes-demandes/mes-demandes-approb.component';
+import { AddUserApprobComponent } from './back/adminApprob/add-user/add-user-approb.component';
 
 // Shared back
 import { GestionUsersComponent } from './back/shared/gestion-users/gestion-users.component';
@@ -68,6 +69,7 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     UsersListApprobComponent,
     AdminApprobValidationDemandesComponent,
     MesDemandesApprobComponent,
+    AddUserApprobComponent,
     // Shared back
     GestionUsersComponent,
     // ProfileMetier

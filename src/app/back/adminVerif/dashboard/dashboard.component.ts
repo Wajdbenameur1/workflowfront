@@ -1,6 +1,7 @@
 import { Component, HostBinding, inject, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, AppNotification } from '../../../core/services/notification.service';
+import { DemandeService } from '../../../core/services/demande.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -9,25 +10,53 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./dashboard.component.css']
 })
 export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
-  auth = inject(AuthService);
+  auth         = inject(AuthService);
   notifService = inject(NotificationService);
-  user = this.auth.getCurrentUser();
+  demandeService = inject(DemandeService);
+  user         = this.auth.getCurrentUser();
 
-  sidebarOpen = true;
-  isDarkTheme = false;
+  sidebarOpen  = true;
+  isDarkTheme  = false;
   notifications: AppNotification[] = [];
-  unreadCount = 0;
-  private sub = new Subscription();
+  unreadCount  = 0;
+  private sub  = new Subscription();
 
   @HostBinding('class.sidebar-collapsed') get collapsed() { return !this.sidebarOpen; }
+
+  metrics = [
+    { label: 'Demandes à vérifier', value: '—', icon: 'bi-clipboard-check', variant: 'primary', note: 'en attente' },
+    { label: 'Vérifiées',           value: '—', icon: 'bi-check2-circle',   variant: 'success', note: 'traitées' },
+    { label: 'En attente',          value: '—', icon: 'bi-hourglass-split', variant: 'warning', note: 'en cours' },
+    { label: 'Rejetées',            value: '—', icon: 'bi-x-circle',        variant: 'danger',  note: 'rejetées' },
+  ];
+
+  chartBars = [
+    { month: 'Jan', heightClass: 'bar-42' }, { month: 'Fév', heightClass: 'bar-58' },
+    { month: 'Mar', heightClass: 'bar-51' }, { month: 'Avr', heightClass: 'bar-72' },
+    { month: 'Mai', heightClass: 'bar-66' }, { month: 'Jun', heightClass: 'bar-83' },
+  ];
+
+  activity: { dotClass: string; title: string; description: string }[] = [];
 
   ngOnInit(): void {
     if (this.user?.id) this.notifService.loadForUser(this.user.id);
     this.sub.add(this.notifService.notifications.subscribe(n => this.notifications = n));
     this.sub.add(this.notifService.unreadCount.subscribe(c => this.unreadCount = c));
+    this.loadStats();
   }
 
   ngOnDestroy(): void { this.sub.unsubscribe(); }
+
+  private loadStats(): void {
+    this.sub.add(
+      this.demandeService.statsAdminVerif().subscribe(stats => {
+        this.metrics[0].value = String(stats['aVerifier']  ?? 0);
+        this.metrics[1].value = String(stats['verifiees']  ?? 0);
+        this.metrics[2].value = String(stats['enAttente']  ?? 0);
+        this.metrics[3].value = String(stats['rejetees']   ?? 0);
+      })
+    );
+  }
 
   markAllRead() {
     if (this.user?.id) this.notifService.markAllRead(this.user.id).subscribe();
@@ -38,23 +67,4 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
     this.isDarkTheme = !this.isDarkTheme;
     document.documentElement.setAttribute('data-theme', this.isDarkTheme ? 'dark' : 'light');
   }
-
-  metrics = [
-    { label: 'Demandes à vérifier', value: '42',  icon: 'bi-clipboard-check', variant: 'primary', change: '+5',  changeClass: 'text-danger',  note: 'ce mois' },
-    { label: 'Vérifiées',           value: '128', icon: 'bi-check2-circle',   variant: 'success', change: '+18', changeClass: 'text-success', note: 'total' },
-    { label: 'En attente',          value: '17',  icon: 'bi-hourglass-split', variant: 'warning', change: '-3',  changeClass: 'text-success', note: 'vs hier' },
-    { label: 'Rejetées',            value: '6',   icon: 'bi-x-circle',        variant: 'danger',  change: '2',   changeClass: 'text-danger',  note: 'urgentes' },
-  ];
-
-  chartBars = [
-    { month: 'Jan', heightClass: 'bar-42' }, { month: 'Fév', heightClass: 'bar-58' },
-    { month: 'Mar', heightClass: 'bar-51' }, { month: 'Avr', heightClass: 'bar-72' },
-    { month: 'Mai', heightClass: 'bar-66' }, { month: 'Jun', heightClass: 'bar-83' },
-  ];
-
-  activity = [
-    { dotClass: 'bg-danger',  title: 'Demande #D-2041 soumise',   description: 'En attente de vérification.' },
-    { dotClass: 'bg-success', title: 'Demande #D-2038 vérifiée',  description: 'Transmise à l\'approbateur.' },
-    { dotClass: 'bg-warning', title: 'Document manquant #D-2035', description: 'Relance client requise.' },
-  ];
 }

@@ -72,6 +72,20 @@ export class DemandeService {
     return this.http.post<DemandeDto>(this.api, payload);
   }
 
+  // ── Statistiques ─────────────────────────────────────────────────
+  statsAdminVerif(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/admin-verif`);
+  }
+  statsAdminApprob(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/admin-approb`);
+  }
+  statsValidateurStructure(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/validateur-structure/${userId}`);
+  }
+  statsProfileMetier(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/profil-metier/${userId}`);
+  }
+
   // ── Référentiel ──────────────────────────────────────────────────
   getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string }[]> {
     return this.http.get<{ id: number; label: string }[]>(

@@ -1,7 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../../core/services/user.service';
 import { CreateUserRequest, RoleType, User } from '../../../core/models/user.model';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-add-user',
@@ -9,8 +10,11 @@ import { CreateUserRequest, RoleType, User } from '../../../core/models/user.mod
   styleUrls: ['./add-user.component.scss'],
 })
 export class AddUserComponent implements OnInit {
+  @Input() adminRole: 'adminVerif' | 'adminApprob' = 'adminVerif';
+
   private fb      = inject(FormBuilder);
   private userSvc = inject(UserService);
+  auth            = inject(AuthService);
 
   sidebarOpen       = true;
   submitted         = false;
@@ -44,12 +48,17 @@ export class AddUserComponent implements OnInit {
   get isValidateurStructure(): boolean { return this.form.get('role')?.value === 'VALIDATEUR_STRUCTURE'; }
   get isProfilMetier():        boolean { return this.form.get('role')?.value === 'PROFIL_METIER'; }
 
+  get dashboardRoute(): string { return `/${this.adminRole}/dashboard`; }
+  get usersRoute():     string { return `/${this.adminRole}/users`; }
+  get addUserRoute():   string { return `/${this.adminRole}/add-user`; }
+  get profileRoute():   string { return `/${this.adminRole}/profile`; }
+  get roleLabel():      string { return this.adminRole === 'adminVerif' ? 'Admin Vérificateur' : 'Admin Approbateur'; }
+
   ngOnInit(): void {
     this.userSvc.getAllProfilsMetier().subscribe({
       next: (users) => this.profilsMetierList = users,
       error: () => {}
     });
-    // Charger aussi les vérificateurs structure
     this.userSvc.getAll().subscribe({
       next: (users) => this.verificateursList = users.filter(u => u.role === 'VALIDATEUR_STRUCTURE'),
       error: () => {}
@@ -101,7 +110,6 @@ export class AddUserComponent implements OnInit {
 
     this.userSvc.create(payload).subscribe({
       next: (user) => {
-        // Si PROFIL_METIER avec vérificateur sélectionné → lier
         if (this.isProfilMetier && this.selectedVerifId) {
           const verif = this.verificateursList.find(v => v.id === this.selectedVerifId);
           if (verif) {
@@ -124,4 +132,6 @@ export class AddUserComponent implements OnInit {
       error: (err) => { this.isLoading = false; this.errorMessage = `Erreur : ${err.message}`; }
     });
   }
+
+  toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }
 }

@@ -1,6 +1,7 @@
 import { Component, HostBinding, inject, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, AppNotification } from '../../../core/services/notification.service';
+import { DemandeService } from '../../../core/services/demande.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -9,25 +10,53 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./dashboard.component.css']
 })
 export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
-  auth = inject(AuthService);
-  notifService = inject(NotificationService);
-  user = this.auth.getCurrentUser();
+  auth           = inject(AuthService);
+  notifService   = inject(NotificationService);
+  demandeService = inject(DemandeService);
+  user           = this.auth.getCurrentUser();
 
-  sidebarOpen = true;
-  isDarkTheme = false;
+  sidebarOpen  = true;
+  isDarkTheme  = false;
   notifications: AppNotification[] = [];
-  unreadCount = 0;
-  private sub = new Subscription();
+  unreadCount  = 0;
+  private sub  = new Subscription();
 
   @HostBinding('class.sidebar-collapsed') get collapsed() { return !this.sidebarOpen; }
+
+  metrics = [
+    { label: 'À approuver', value: '—', icon: 'bi-check2-square',  variant: 'primary', note: 'en attente' },
+    { label: 'Approuvées',  value: '—', icon: 'bi-check-all',       variant: 'success', note: 'validées' },
+    { label: 'En cours',    value: '—', icon: 'bi-hourglass-split', variant: 'warning', note: 'en traitement' },
+    { label: 'Rejetées',    value: '—', icon: 'bi-x-octagon',       variant: 'danger',  note: 'rejetées' },
+  ];
+
+  chartBars = [
+    { month: 'Jan', heightClass: 'bar-51' }, { month: 'Fév', heightClass: 'bar-66' },
+    { month: 'Mar', heightClass: 'bar-42' }, { month: 'Avr', heightClass: 'bar-83' },
+    { month: 'Mai', heightClass: 'bar-72' }, { month: 'Jun', heightClass: 'bar-58' },
+  ];
+
+  activity: { dotClass: string; title: string; description: string }[] = [];
 
   ngOnInit(): void {
     if (this.user?.id) this.notifService.loadForUser(this.user.id);
     this.sub.add(this.notifService.notifications.subscribe(n => this.notifications = n));
     this.sub.add(this.notifService.unreadCount.subscribe(c => this.unreadCount = c));
+    this.loadStats();
   }
 
   ngOnDestroy(): void { this.sub.unsubscribe(); }
+
+  private loadStats(): void {
+    this.sub.add(
+      this.demandeService.statsAdminApprob().subscribe(stats => {
+        this.metrics[0].value = String(stats['aApprouver'] ?? 0);
+        this.metrics[1].value = String(stats['approuvees'] ?? 0);
+        this.metrics[2].value = String(stats['enCours']    ?? 0);
+        this.metrics[3].value = String(stats['rejetees']   ?? 0);
+      })
+    );
+  }
 
   markAllRead() {
     if (this.user?.id) this.notifService.markAllRead(this.user.id).subscribe();
@@ -38,23 +67,4 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
     this.isDarkTheme = !this.isDarkTheme;
     document.documentElement.setAttribute('data-theme', this.isDarkTheme ? 'dark' : 'light');
   }
-
-  metrics = [
-    { label: 'À approuver', value: '28',  icon: 'bi-check2-square',  variant: 'primary', change: '+4',  changeClass: 'text-danger',  note: 'ce jour' },
-    { label: 'Approuvées',  value: '214', icon: 'bi-check-all',       variant: 'success', change: '+22', changeClass: 'text-success', note: 'ce mois' },
-    { label: 'En cours',    value: '11',  icon: 'bi-hourglass-split', variant: 'warning', change: '-2',  changeClass: 'text-success', note: 'vs hier' },
-    { label: 'Rejetées',    value: '9',   icon: 'bi-x-octagon',       variant: 'danger',  change: '3',   changeClass: 'text-danger',  note: 'urgentes' },
-  ];
-
-  chartBars = [
-    { month: 'Jan', heightClass: 'bar-51' }, { month: 'Fév', heightClass: 'bar-66' },
-    { month: 'Mar', heightClass: 'bar-42' }, { month: 'Avr', heightClass: 'bar-83' },
-    { month: 'Mai', heightClass: 'bar-72' }, { month: 'Jun', heightClass: 'bar-58' },
-  ];
-
-  activity = [
-    { dotClass: 'bg-success', title: 'Demande #D-2044 approuvée', description: 'Validée et transmise au validateur.' },
-    { dotClass: 'bg-danger',  title: 'Demande #D-2040 rejetée',   description: 'Motif : documents insuffisants.' },
-    { dotClass: 'bg-warning', title: '#D-2039 en attente retour', description: 'Informations complémentaires requises.' },
-  ];
 }
