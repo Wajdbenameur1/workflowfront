@@ -2,6 +2,7 @@ import { Component, HostBinding, inject, OnDestroy, OnInit } from '@angular/core
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, AppNotification } from '../../../core/services/notification.service';
 import { DemandeService } from '../../../core/services/demande.service';
+import { DemandeDto } from '../../../core/models/demande.model';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -27,20 +28,30 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
     { label: 'À approuver', value: '—', icon: 'bi-check2-square',  variant: 'primary', note: 'en attente' },
     { label: 'Approuvées',  value: '—', icon: 'bi-check-all',       variant: 'success', note: 'validées' },
     { label: 'En cours',    value: '—', icon: 'bi-hourglass-split', variant: 'warning', note: 'en traitement' },
+    { label: 'En attente',  value: '—', icon: 'bi-clock',          variant: 'info',    note: 'nouvelles' },
     { label: 'Rejetées',    value: '—', icon: 'bi-x-octagon',       variant: 'danger',  note: 'rejetées' },
+    { label: 'Taux approb', value: '—', icon: 'bi-percent',         variant: 'secondary', note: '%' },
   ];
 
-  chartBars = [
-    { month: 'Jan', heightClass: 'bar-51' }, { month: 'Fév', heightClass: 'bar-66' },
-    { month: 'Mar', heightClass: 'bar-42' }, { month: 'Avr', heightClass: 'bar-83' },
-    { month: 'Mai', heightClass: 'bar-72' }, { month: 'Jun', heightClass: 'bar-58' },
-  ];
+  chartBars: { month: string; year: string; heightPercent: number; count: number }[] = [];
+  chartTotal = 0;
+  chartMax = 0;
+
+  statusDistribution: { label: string; count: number; percent: number; barClass: string }[] = [];
+  typeDistribution: { label: string; count: number; percent: number; barClass: string }[] = [];
+  partieDistribution: { label: string; count: number; percent: number; barClass: string }[] = [];
+  verifiedByValidateur: DemandeDto[] = [];
+  verifiedByAdminVerif: DemandeDto[] = [];
+  verifiedByApprob: DemandeDto[] = [];
 
   activity: { dotClass: string; title: string; description: string }[] = [];
 
   ngOnInit(): void {
     if (this.user?.id) this.notifService.loadForUser(this.user.id);
-    this.sub.add(this.notifService.notifications.subscribe(n => this.notifications = n));
+    this.sub.add(this.notifService.notifications.subscribe(n => {
+      this.notifications = n;
+      this.updateActivity();
+    }));
     this.sub.add(this.notifService.unreadCount.subscribe(c => this.unreadCount = c));
     this.loadStats();
   }
@@ -52,10 +63,134 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
       this.demandeService.statsAdminApprob().subscribe(stats => {
         this.metrics[0].value = String(stats['aApprouver'] ?? 0);
         this.metrics[1].value = String(stats['approuvees'] ?? 0);
-        this.metrics[2].value = String(stats['enCours']    ?? 0);
-        this.metrics[3].value = String(stats['rejetees']   ?? 0);
+        this.metrics[2].value = String(stats['enCours'] ?? 0);
+        this.metrics[3].value = String(stats['enAttente'] ?? 0);
+        this.metrics[4].value = String(stats['rejetees'] ?? 0);
+        this.metrics[5].value = String(stats['tauxApprobation'] ?? 0) + '%';
       })
     );
+    
+    this.sub.add(
+      this.demandeService.statsByMonth().subscribe(monthlyStats => {
+        const entries = Object.entries(monthlyStats).map(([label, count]) => {
+          const [month, yearShort] = label.split(' ');
+          return {
+            label,
+            month: month ?? label,
+            year: yearShort ? `20${yearShort}` : '',
+            count: Number(count)
+          };
+        });
+
+        this.chartTotal = entries.reduce((sum, e) => sum + e.count, 0);
+        this.chartMax = Math.max(...entries.map(e => e.count), 0);
+        this.chartBars = entries.map(e => ({
+          month: e.month,
+          year: e.year,
+          count: e.count,
+          heightPercent: this.calculateBarPercent(e.count, this.chartMax)
+        }));
+      })
+    );
+    this.sub.add(
+      this.demandeService.findForValidateurStructure().subscribe(list => this.verifiedByValidateur = list)
+    );
+    this.sub.add(
+      this.demandeService.findForAdminVerif().subscribe(list => this.verifiedByAdminVerif = list)
+    );
+    this.sub.add(
+      this.demandeService.findForAdminApprob().subscribe(list => this.verifiedByApprob = list)
+    );
+
+    this.sub.add(
+      this.demandeService.statsByStatus().subscribe(s =>
+        this.statusDistribution = this.toDistribution(s, k => k, k => this.statusBarClass(k))
+      )
+    );
+    this.sub.add(
+      this.demandeService.statsByType().subscribe(t =>
+        this.typeDistribution = this.toDistribution(t, k => this.typeLabel(k), k => this.typeBarClass(k))
+      )
+    );
+    this.sub.add(
+      this.demandeService.statsByPartie().subscribe(p =>
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+      )
+    );
+  }
+
+  private toDistribution(
+    data: Record<string, number>,
+    labelFn: (key: string) => string,
+    barClassFn: (key: string) => string
+  ) {
+    const total = Object.values(data).reduce((sum, v) => sum + v, 0);
+    return Object.entries(data)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, count]) => ({
+        label: labelFn(key),
+        count,
+        percent: total > 0 ? Math.round((count / total) * 100) : 0,
+        barClass: barClassFn(key)
+      }));
+  }
+
+  private statusBarClass(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'bar-warning',
+      VALIDE_ADMIN_VERIFICATEUR: 'bar-info',
+      VALIDE_ADMIN_APPROBATEUR: 'bar-primary',
+      VALIDE: 'bar-success',
+      REJETE: 'bar-danger',
+    };
+    return map[status] ?? 'bar-muted';
+  }
+
+  private typeBarClass(type: string): string {
+    const map: Record<string, string> = {
+      AJOUT: 'bar-success',
+      MODIFICATION: 'bar-warning',
+      SUPPRESSION: 'bar-danger',
+    };
+    return map[type] ?? 'bar-primary';
+  }
+
+  private typeLabel(type: string): string {
+    const map: Record<string, string> = {
+      AJOUT: 'Ajout',
+      MODIFICATION: 'Modification',
+      SUPPRESSION: 'Suppression',
+    };
+    return map[type] ?? type;
+  }
+
+  private partieLabel(partie: string): string {
+    const map: Record<string, string> = {
+      agence: 'Agence',
+      table: 'Table',
+      marche: 'Marché',
+      operation: 'Opération',
+      specialite: 'Spécialité',
+      produit: 'Produit',
+      segment: 'Segment',
+      inconnu: 'Autre',
+    };
+    return map[partie] ?? partie;
+  }
+
+  private calculateBarPercent(count: number, maxCount: number): number {
+    if (maxCount === 0 || count === 0) return 0;
+    const percentage = Math.round((count / maxCount) * 100);
+    return Math.min(Math.max(percentage, 10), 100);
+  }
+
+  private updateActivity(): void {
+    this.activity = this.notifications.slice(0, 5).map(n => ({
+      dotClass: n.read ? 'dot-muted' : 'dot-primary',
+      title: n.title,
+      description: n.message
+    }));
   }
 
   markAllRead() {

@@ -65,28 +65,6 @@
           </div>
         </div>
 
-        <!-- Cartes résumé -->
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-info">
-              <div class="metric-top"><span class="metric-label">En attente vérif.</span><span class="metric-icon"><i class="bi bi-clipboard2-check"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-success">
-              <div class="metric-top"><span class="metric-label">Validées</span><span class="metric-icon"><i class="bi bi-check-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_APPROBATEUR' }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-danger">
-              <div class="metric-top"><span class="metric-label">Rejetées</span><span class="metric-icon"><i class="bi bi-x-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'REJETE' }}</div>
-            </div>
-          </div>
-        </div>
-
         <div class="alert alert-success d-flex gap-2 align-items-center mb-3" *ngIf="actionMsg">
           <i class="bi bi-check-circle-fill"></i><span>{{ actionMsg }}</span>
         </div>

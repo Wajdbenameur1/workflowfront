@@ -2,7 +2,33 @@ import { Component, HostBinding, inject, OnDestroy, OnInit } from '@angular/core
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, AppNotification } from '../../../core/services/notification.service';
 import { DemandeService } from '../../../core/services/demande.service';
+import { DemandeDto } from '../../../core/models/demande.model';
+import { StatutService } from '../../../core/services/statut.service';
+import { RoleType } from '../../../core/models/user.model';
 import { Subscription } from 'rxjs';
+
+interface MetricCard {
+  label: string;
+  value: string;
+  icon: string;
+  variant: string;
+  note: string;
+}
+
+interface ChartBar {
+  label: string;
+  month: string;
+  year: string;
+  count: number;
+  heightPercent: number;
+}
+
+interface DistributionItem {
+  label: string;
+  count: number;
+  percent: number;
+  barClass: string;
+}
 
 @Component({
   selector: 'app-adminverif-dashboard',
@@ -13,34 +39,48 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
   auth         = inject(AuthService);
   notifService = inject(NotificationService);
   demandeService = inject(DemandeService);
+  private statutSvc = inject(StatutService);
   user         = this.auth.getCurrentUser();
 
   sidebarOpen  = true;
   isDarkTheme  = false;
+  isLoading    = true;
   notifications: AppNotification[] = [];
   unreadCount  = 0;
   private sub  = new Subscription();
 
   @HostBinding('class.sidebar-collapsed') get collapsed() { return !this.sidebarOpen; }
 
-  metrics = [
-    { label: 'Demandes à vérifier', value: '—', icon: 'bi-clipboard-check', variant: 'primary', note: 'en attente' },
-    { label: 'Vérifiées',           value: '—', icon: 'bi-check2-circle',   variant: 'success', note: 'traitées' },
-    { label: 'En attente',          value: '—', icon: 'bi-hourglass-split', variant: 'warning', note: 'en cours' },
-    { label: 'Rejetées',            value: '—', icon: 'bi-x-circle',        variant: 'danger',  note: 'rejetées' },
+  metrics: MetricCard[] = [
+    { label: 'Total demandes',      value: '—', icon: 'bi-collection',      variant: 'primary',   note: 'toutes confondues' },
+    { label: 'Ce mois-ci',          value: '—', icon: 'bi-calendar3',       variant: 'info',      note: 'soumises ce mois' },
+    { label: 'À vérifier',          value: '—', icon: 'bi-clipboard-check', variant: 'warning',   note: 'en attente de vérif.' },
+    { label: 'Vérifiées',           value: '—', icon: 'bi-check2-circle',   variant: 'success',   note: 'traitées par vous' },
+    { label: 'En attente approb.',  value: '—', icon: 'bi-hourglass-split', variant: 'secondary', note: 'chez approbateur' },
+    { label: 'Rejetées',            value: '—', icon: 'bi-x-circle',        variant: 'danger',    note: 'refusées' },
   ];
 
-  chartBars = [
-    { month: 'Jan', heightClass: 'bar-42' }, { month: 'Fév', heightClass: 'bar-58' },
-    { month: 'Mar', heightClass: 'bar-51' }, { month: 'Avr', heightClass: 'bar-72' },
-    { month: 'Mai', heightClass: 'bar-66' }, { month: 'Jun', heightClass: 'bar-83' },
-  ];
+  summaryCards: { label: string; value: string; icon: string; variant: string }[] = [];
 
-  activity: { dotClass: string; title: string; description: string }[] = [];
+  chartBars: ChartBar[] = [];
+  chartTotal = 0;
+  chartMax = 0;
+
+  activity: { dotClass: string; title: string; description: string; time?: string }[] = [];
+  statusDistribution: DistributionItem[] = [];
+  typeDistribution: DistributionItem[] = [];
+  partieDistribution: DistributionItem[] = [];
+  // Lists of demands verified by role
+  verifiedByValidateur: DemandeDto[] = [];
+  verifiedByAdminVerif: DemandeDto[] = [];
+  verifiedByApprob: DemandeDto[] = [];
 
   ngOnInit(): void {
     if (this.user?.id) this.notifService.loadForUser(this.user.id);
-    this.sub.add(this.notifService.notifications.subscribe(n => this.notifications = n));
+    this.sub.add(this.notifService.notifications.subscribe(n => {
+      this.notifications = n;
+      this.updateActivity();
+    }));
     this.sub.add(this.notifService.unreadCount.subscribe(c => this.unreadCount = c));
     this.loadStats();
   }
@@ -48,14 +88,165 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void { this.sub.unsubscribe(); }
 
   private loadStats(): void {
+    this.isLoading = true;
+
     this.sub.add(
-      this.demandeService.statsAdminVerif().subscribe(stats => {
-        this.metrics[0].value = String(stats['aVerifier']  ?? 0);
-        this.metrics[1].value = String(stats['verifiees']  ?? 0);
-        this.metrics[2].value = String(stats['enAttente']  ?? 0);
-        this.metrics[3].value = String(stats['rejetees']   ?? 0);
+      this.demandeService.statsAdminVerif().subscribe({
+        next: stats => {
+          this.metrics[0].value = String(stats['total'] ?? 0);
+          this.metrics[1].value = String(stats['ceMois'] ?? 0);
+          this.metrics[2].value = String(stats['aVerifier'] ?? 0);
+          this.metrics[3].value = String(stats['verifiees'] ?? 0);
+          this.metrics[4].value = String(stats['enAttenteApprob'] ?? 0);
+          this.metrics[5].value = String(stats['rejetees'] ?? 0);
+
+          this.summaryCards = [
+            { label: 'Validées (final)', value: String(stats['validees'] ?? 0), icon: 'bi-check-circle', variant: 'success' },
+            { label: 'Taux validation', value: String(stats['tauxValidation'] ?? 0) + '%', icon: 'bi-percent', variant: 'primary' },
+            { label: 'Taux rejet', value: String(stats['tauxRejet'] ?? 0) + '%', icon: 'bi-slash-circle', variant: 'danger' },
+            { label: 'En attente structure', value: String(stats['enAttenteStructure'] ?? 0), icon: 'bi-building', variant: 'warning' },
+          ];
+        },
+        error: () => { this.isLoading = false; }
       })
     );
+
+    this.sub.add(
+      this.demandeService.statsByMonth().subscribe({
+        next: monthlyStats => {
+          const entries = Object.entries(monthlyStats).map(([label, count]) => {
+            const [month, yearShort] = label.split(' ');
+            return {
+              label,
+              month: month ?? label,
+              year: yearShort ? `20${yearShort}` : '',
+              count: Number(count)
+            };
+          });
+
+          this.chartTotal = entries.reduce((sum, e) => sum + e.count, 0);
+          this.chartMax = Math.max(...entries.map(e => e.count), 0);
+          this.chartBars = entries.map(e => ({
+            ...e,
+            heightPercent: this.calculateBarPercent(e.count, this.chartMax)
+          }));
+          this.isLoading = false;
+        },
+        error: () => { this.isLoading = false; }
+      })
+    );
+
+    this.sub.add(
+      this.demandeService.statsByStatus().subscribe(s =>
+        this.statusDistribution = this.toDistribution(
+          s,
+          k => this.statutSvc.label(k, this.role),
+          k => this.statusBarClass(k)
+        )
+      )
+    );
+    this.sub.add(
+      this.demandeService.statsByType().subscribe(t =>
+        this.typeDistribution = this.toDistribution(
+          t,
+          k => this.typeLabel(k),
+          k => this.typeBarClass(k)
+        )
+      )
+    );
+    this.sub.add(
+      this.demandeService.statsByPartie().subscribe(p =>
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+      )
+    );
+
+    // load lists of verified demands by role
+    this.sub.add(
+      this.demandeService.findForValidateurStructure().subscribe(list => this.verifiedByValidateur = list)
+    );
+    this.sub.add(
+      this.demandeService.findForAdminVerif().subscribe(list => this.verifiedByAdminVerif = list)
+    );
+    this.sub.add(
+      this.demandeService.findForAdminApprob().subscribe(list => this.verifiedByApprob = list)
+    );
+  }
+
+  private get role(): RoleType | null { return this.user?.role ?? null; }
+
+  private toDistribution(
+    data: Record<string, number>,
+    labelFn: (key: string) => string,
+    barClassFn: (key: string) => string
+  ): DistributionItem[] {
+    const total = Object.values(data).reduce((sum, v) => sum + v, 0);
+    return Object.entries(data)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, count]) => ({
+        label: labelFn(key),
+        count,
+        percent: total > 0 ? Math.round((count / total) * 100) : 0,
+        barClass: barClassFn(key)
+      }));
+  }
+
+  private statusBarClass(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'bar-warning',
+      VALIDE_ADMIN_VERIFICATEUR: 'bar-info',
+      VALIDE_ADMIN_APPROBATEUR: 'bar-primary',
+      VALIDE: 'bar-success',
+      REJETE: 'bar-danger',
+    };
+    return map[status] ?? 'bar-muted';
+  }
+
+  private typeBarClass(type: string): string {
+    const map: Record<string, string> = {
+      AJOUT: 'bar-success',
+      MODIFICATION: 'bar-warning',
+      SUPPRESSION: 'bar-danger',
+    };
+    return map[type] ?? 'bar-primary';
+  }
+
+  private typeLabel(type: string): string {
+    const map: Record<string, string> = {
+      AJOUT: 'Ajout',
+      MODIFICATION: 'Modification',
+      SUPPRESSION: 'Suppression',
+    };
+    return map[type] ?? type;
+  }
+
+  private partieLabel(partie: string): string {
+    const map: Record<string, string> = {
+      agence: 'Agence',
+      table: 'Table',
+      marche: 'Marché',
+      operation: 'Opération',
+      specialite: 'Spécialité',
+      produit: 'Produit',
+      segment: 'Segment',
+      inconnu: 'Autre',
+    };
+    return map[partie] ?? partie;
+  }
+
+  private calculateBarPercent(count: number, maxCount: number): number {
+    if (maxCount === 0 || count === 0) return 4;
+    const percentage = Math.round((count / maxCount) * 100);
+    return Math.min(Math.max(percentage, 8), 100);
+  }
+
+  private updateActivity(): void {
+    this.activity = this.notifications.slice(0, 6).map(n => ({
+      dotClass: n.read ? 'dot-muted' : 'dot-primary',
+      title: n.title,
+      description: n.message,
+      time: n.createdAt
+    }));
   }
 
   markAllRead() {

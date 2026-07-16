@@ -913,6 +913,43 @@ a { text-decoration: none; }
 .blank-panel { min-height: 400px; display: grid; place-items: center; text-align: center; }
 .blank-state { max-width: 400px; display: grid; justify-items: center; }
 
+/* ── Statistics UI Enhancements ── */
+/* Count badge for chart columns */
+.chart-count, .chart-column .count-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.06);
+  color: var(--admin-text);
+  font-weight: 700;
+  font-size: 0.72rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+/* Hover interaction for chart columns */
+.chart-column:hover .chart-column span, .chart-column:hover .chart-bar {
+  transform: translateY(-4px);
+  filter: brightness(1.04);
+}
+
+/* Distribution list refinements */
+.distribution-list { gap: 0.75rem; }
+.distribution-item { display: grid; gap: 0.35rem; align-items: center; }
+.distribution-head { font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; }
+.distribution-head .label { font-weight: 700; color: var(--admin-text); }
+.distribution-head .meta { color: var(--admin-muted); font-weight: 700; font-size: 0.78rem; }
+.distribution-track { height: 10px; border-radius: 999px; background: var(--admin-surface-soft); overflow: hidden; }
+.distribution-bar { height: 100%; border-radius: 999px; transition: width 0.4s cubic-bezier(.2,.9,.2,1); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.distribution-percent { display: inline-grid; place-items: center; min-width: 40px; height: 28px; border-radius: 999px; background: rgba(0,0,0,0.04); color: var(--admin-text); font-weight: 700; font-size: 0.78rem; }
+.distribution-head .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72%; }
+
+/* Slightly more prominent metric icons */
+.metric-icon { box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+
+
 /* ── Dark Theme ── */
 html[data-theme="dark"] {
   --admin-bg: #0F1117;

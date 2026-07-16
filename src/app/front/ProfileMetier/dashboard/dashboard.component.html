@@ -104,7 +104,7 @@
           </div>
         </div>
         <section class="row g-3 mt-1">
-          <div class="col-12 col-sm-6 col-xl-3" *ngFor="let m of metrics">
+          <div class="col-12 col-sm-6 col-lg-3 col-xl-2" *ngFor="let m of metrics">
             <article class="metric-card" [ngClass]="'metric-' + m.variant">
               <div class="metric-top">
                 <span class="metric-label">{{ m.label }}</span>
@@ -121,9 +121,12 @@
           <div class="col-12 col-xl-8">
             <div class="panel">
               <div class="panel-header"><h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow"></i><span>Mes demandes par mois</span></h2></div>
-              <div class="chart-bars">
-                <div class="chart-column" [ngClass]="b.heightClass" *ngFor="let b of chartBars"><span></span><small>{{ b.month }}</small></div>
-              </div>
+                <div class="chart-bars">
+                  <div class="chart-column" *ngFor="let b of chartBars">
+                    <span [style.height.%]="b.heightPercent">{{ b.count }}</span>
+                    <small>{{ b.month }} {{ b.year }}</small>
+                  </div>
+                </div>
             </div>
           </div>
           <div class="col-12 col-xl-4">
@@ -133,6 +136,67 @@
                 <div class="activity-item" *ngFor="let a of activity">
                   <span class="activity-dot" [ngClass]="a.dotClass"></span>
                   <div><p class="mb-1 fw-semibold">{{ a.title }}</p><p class="text-muted small mb-0">{{ a.description }}</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="row g-3 mt-1">
+          <div class="col-12 col-lg-4">
+            <div class="panel h-100">
+              <div class="panel-header">
+                <h3 class="h6 mb-0 section-title"><i class="bi bi-pie-chart"></i><span>Par statut</span></h3>
+              </div>
+              <div class="distribution-list">
+                <div class="distribution-empty text-muted small" *ngIf="statusDistribution.length === 0">Aucune donnée.</div>
+                <div class="distribution-item" *ngFor="let item of statusDistribution">
+                  <div class="distribution-head">
+                    <span class="label">{{ item.label }}</span>
+                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
+                  </div>
+                  <div class="distribution-track">
+                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="panel h-100">
+              <div class="panel-header">
+                <h3 class="h6 mb-0 section-title"><i class="bi bi-tags"></i><span>Par type</span></h3>
+              </div>
+              <div class="distribution-list">
+                <div class="distribution-empty text-muted small" *ngIf="typeDistribution.length === 0">Aucune donnée.</div>
+                <div class="distribution-item" *ngFor="let item of typeDistribution">
+                  <div class="distribution-head">
+                    <span class="label">{{ item.label }}</span>
+                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
+                  </div>
+                  <div class="distribution-track">
+                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="panel h-100">
+              <div class="panel-header">
+                <h3 class="h6 mb-0 section-title"><i class="bi bi-diagram-3"></i><span>Par entité</span></h3>
+              </div>
+              <div class="distribution-list">
+                <div class="distribution-empty text-muted small" *ngIf="partieDistribution.length === 0">Aucune donnée.</div>
+                <div class="distribution-item" *ngFor="let item of partieDistribution">
+                  <div class="distribution-head">
+                    <span class="label">{{ item.label }}</span>
+                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
+                  </div>
+                  <div class="distribution-track">
+                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -85,6 +85,18 @@ export class DemandeService {
   statsProfileMetier(userId: number): Observable<Record<string, number>> {
     return this.http.get<Record<string, number>>(`${this.api}/stats/profil-metier/${userId}`);
   }
+  statsByMonth(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/monthly`);
+  }
+  statsByStatus(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/status`);
+  }
+  statsByType(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/types`);
+  }
+  statsByPartie(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/parties`);
+  }
 
   // ── Référentiel ──────────────────────────────────────────────────
   getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string }[]> {

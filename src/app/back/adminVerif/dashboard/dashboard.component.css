@@ -1,16 +1,143 @@
-/* Les styles globaux du template (bootstrap.min.css, bootstrap-icons.css, style.css)
-   sont chargés globalement via angular.json (voir INTEGRATION-README.md).
-   Ce fichier reste pour d'éventuels overrides spécifiques au composant Dashboard. */
-
 :host {
   display: block;
 }
 
-/* Le backdrop mobile de la sidebar n'est visible que lorsqu'elle est ouverte */
 .sidebar-backdrop {
   display: none;
 }
 
 .sidebar-backdrop.show {
   display: block;
+}
+
+.metric-info { --metric-color: #0ea5e9; }
+.metric-info .metric-icon { background: rgba(14,165,233,0.12); }
+.metric-secondary { --metric-color: #64748b; }
+.metric-secondary .metric-icon { background: rgba(100,116,139,0.12); }
+
+.summary-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow-sm);
+  height: 100%;
+}
+.summary-chip i {
+  font-size: 1.25rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.summary-primary i { background: rgba(232,36,12,0.1); color: var(--atj-red); }
+.summary-success i { background: rgba(13,144,101,0.1); color: var(--admin-success); }
+.summary-danger i { background: rgba(220,38,38,0.1); color: var(--admin-danger); }
+.summary-warning i { background: rgba(245,184,0,0.12); color: var(--atj-gold); }
+
+.summary-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--admin-text);
+}
+.summary-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-muted);
+  margin-top: 0.15rem;
+}
+
+.chart-bars-12 {
+  grid-template-columns: repeat(12, minmax(28px, 1fr));
+  height: 260px;
+  overflow-x: auto;
+}
+
+.chart-bar-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-height: 180px;
+}
+
+.chart-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  line-height: 1;
+}
+
+.chart-bar {
+  width: 100%;
+  min-height: 6px;
+  display: block;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--atj-red) 0%, var(--atj-red-dark) 100%);
+  box-shadow: 0 4px 12px rgba(232,36,12,0.18);
+  transition: height 0.3s ease;
+}
+
+.chart-year {
+  font-size: 0.68rem;
+  opacity: 0.7;
+}
+
+.distribution-list {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.distribution-item {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.distribution-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.distribution-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--admin-surface-soft);
+  overflow: hidden;
+}
+
+.distribution-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  min-width: 4px;
+  transition: width 0.35s ease;
+}
+
+.bar-primary { background: linear-gradient(90deg, var(--atj-red), var(--atj-red-dark)); }
+.bar-success { background: linear-gradient(90deg, #10b981, #059669); }
+.bar-warning { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.bar-danger  { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.bar-info    { background: linear-gradient(90deg, #0ea5e9, #0284c7); }
+.bar-muted   { background: linear-gradient(90deg, #94a3b8, #64748b); }
+
+.dot-primary { background: var(--atj-red); }
+.dot-muted   { background: #94a3b8; box-shadow: none; }
+
+@media (max-width: 991px) {
+  .chart-bars-12 {
+    grid-template-columns: repeat(12, minmax(44px, 1fr));
+  }
 }
