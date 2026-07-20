@@ -22,6 +22,9 @@ export class MesDemandesVsComponent implements OnInit {
   errorMsg    = '';
 
   demandes:       DemandeDto[] = [];
+  validatedByMe:  DemandeDto[] = [];
+  createdByMe:    DemandeDto[] = [];
+  activeTab:      'validated' | 'created' = 'validated';
   searchTerm      = '';
   filterStatus    = '';
   selectedDetail: any | null = null;
@@ -32,19 +35,37 @@ export class MesDemandesVsComponent implements OnInit {
   ngOnInit(): void {
     if (!this.user) return;
     this.isLoading = true;
-    this.demSvc.findValidateurMesDemandes(this.user.id).subscribe({
-      next:  (d) => { this.demandes = d; this.isLoading = false; },
-      error: ()  => { this.errorMsg = 'Impossible de charger les demandes.'; this.isLoading = false; }
+    
+    // Fetch demands validated by this validateurStructure
+    this.demSvc.findValidatedByValidateurStructure(this.user.id).subscribe({
+      next:  (d) => { this.validatedByMe = d; this.checkLoading(); },
+      error: ()  => { this.errorMsg = 'Impossible de charger les demandes validées.'; this.checkLoading(); }
+    });
+    
+    // Fetch demands created by this validateurStructure
+    this.demSvc.createdByValidateurStructure(this.user.id).subscribe({
+      next:  (d) => { this.createdByMe = d; this.checkLoading(); },
+      error: ()  => { this.errorMsg = 'Impossible de charger les demandes créées.'; this.checkLoading(); }
     });
   }
 
+  private checkLoading(): void {
+    this.demandes = [...this.validatedByMe, ...this.createdByMe];
+    this.isLoading = false;
+  }
+
   get filtered(): DemandeDto[] {
-    return this.demandes.filter(d => {
+    const sourceList = this.activeTab === 'validated' ? this.validatedByMe : this.createdByMe;
+    return sourceList.filter(d => {
       const matchSearch = !this.searchTerm ||
         `#D-${d.id} ${d.type} ${d.partie} ${d.status}`.toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchStatus = !this.filterStatus || d.status === this.filterStatus;
       return matchSearch && matchStatus;
     });
+  }
+
+  setActiveTab(tab: 'validated' | 'created'): void {
+    this.activeTab = tab;
   }
 
   openDetail(id: number): void {

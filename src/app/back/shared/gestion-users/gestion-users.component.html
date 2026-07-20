@@ -11,6 +11,12 @@
       <a class="nav-link" [routerLink]="dashboardRoute" routerLinkActive="active">
         <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
       </a>
+      <a class="nav-link" [routerLink]="validationDemandesRoute" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-clipboard2-check"></i></span><span class="nav-text">{{ adminRole === 'adminVerif' ? 'Vérifier' : 'Valider' }} les demandes</span>
+      </a>
+      <a class="nav-link" [routerLink]="mesDemandesRoute" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-list-check"></i></span><span class="nav-text">Mes demandes</span>
+      </a>
       <a class="nav-link active" routerLinkActive="active">
         <span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Utilisateurs</span>
       </a>

@@ -69,6 +69,14 @@ export class GestionUsersComponent implements OnInit {
     return this.adminRole === 'adminVerif' ? '/adminVerif/add-user' : '/adminApprob/add-user';
   }
 
+  get validationDemandesRoute(): string {
+    return `/${this.adminRole}/validation-demandes`;
+  }
+
+  get mesDemandesRoute(): string {
+    return `/${this.adminRole}/mes-demandes`;
+  }
+
   get isEditValidateurStructure(): boolean {
     return this.editForm.get('role')?.value === 'VALIDATEUR_STRUCTURE';
   }

@@ -52,6 +52,8 @@ export class AddUserComponent implements OnInit {
   get usersRoute():     string { return `/${this.adminRole}/users`; }
   get addUserRoute():   string { return `/${this.adminRole}/add-user`; }
   get profileRoute():   string { return `/${this.adminRole}/profile`; }
+  get mesDemandesRoute(): string { return `/${this.adminRole}/mes-demandes`; }
+  get validationDemandesRoute(): string { return `/${this.adminRole}/validation-demandes`; }
   get roleLabel():      string { return this.adminRole === 'adminVerif' ? 'Admin Vérificateur' : 'Admin Approbateur'; }
 
   ngOnInit(): void {

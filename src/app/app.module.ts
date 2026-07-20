@@ -20,6 +20,7 @@ import { UsersComponent } from './back/adminVerif/users/users.component';
 import { UserDetailsComponent } from './back/adminVerif/user-details/user-details.component';
 import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
 import { AdminVerifValidationDemandesComponent } from './back/adminVerif/validation-demandes/validation-demandes.component';
+import { MesDemandesVerifComponent } from './back/adminVerif/mes-demandes/mes-demandes-verif.component';
 
 // adminApprob (back)
 import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
@@ -64,6 +65,7 @@ import { ChatbotComponent } from './shared/chatbot/chatbot.component';
     UserDetailsComponent,
     UsersListVerifComponent,
     AdminVerifValidationDemandesComponent,
+    MesDemandesVerifComponent,
     // adminApprob
     AdminApprobDashboardComponent,
     AdminApprobProfileComponent,

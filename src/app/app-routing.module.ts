@@ -10,6 +10,7 @@ import { AddUserComponent } from './back/adminVerif/add-user/add-user.component'
 import { UsersComponent } from './back/adminVerif/users/users.component';
 import { UserDetailsComponent } from './back/adminVerif/user-details/user-details.component';
 import { AdminVerifValidationDemandesComponent } from './back/adminVerif/validation-demandes/validation-demandes.component';
+import { MesDemandesVerifComponent } from './back/adminVerif/mes-demandes/mes-demandes-verif.component';
 
 import { AdminApprobDashboardComponent } from './back/adminApprob/dashboard/dashboard.component';
 import { AdminApprobProfileComponent } from './back/adminApprob/profile/profile.component';
@@ -51,6 +52,7 @@ const routes: Routes = [
       { path: 'users',                component: UsersListVerifComponent },
       { path: 'users/:id',            component: UserDetailsComponent },
       { path: 'validation-demandes',  component: AdminVerifValidationDemandesComponent },
+      { path: 'mes-demandes',         component: MesDemandesVerifComponent },
     ]
   },
 

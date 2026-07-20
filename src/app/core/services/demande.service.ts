@@ -41,8 +41,18 @@ export class DemandeService {
   findValidateurMesDemandes(userId: number): Observable<DemandeDto[]> {
     return this.http.get<DemandeDto[]>(`${this.api}/validateur-structure/${userId}/mes-demandes`);
   }
+  findValidatedByValidateurStructure(userId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/validateur-structure/${userId}/validated`);
+  }
+  createdByValidateurStructure(userId: number): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/validateur-structure/${userId}/created`);
+  }
   findAdminApprobMesDemandes(): Observable<DemandeDto[]> {
     return this.http.get<DemandeDto[]>(`${this.api}/admin-approb/mes-demandes`);
+  }
+
+  findAdminVerifMesDemandes(): Observable<DemandeDto[]> {
+    return this.http.get<DemandeDto[]>(`${this.api}/admin-verif/mes-demandes`);
   }
 
   // ── Détail ───────────────────────────────────────────────────────
@@ -57,8 +67,8 @@ export class DemandeService {
   validerParAdminApprob(id: number): Observable<DemandeDto> {
     return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, {});
   }
-  validerParValidateurStructure(id: number): Observable<DemandeDto> {
-    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-structure`, {});
+  validerParValidateurStructure(id: number, validateurId: number): Observable<DemandeDto> {
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-structure`, { validateurId });
   }
   validerParVerificateur(id: number): Observable<DemandeDto> {
     return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verificateur`, {});

@@ -60,7 +60,7 @@ export class ValidationDemandesComponent implements OnInit {
   valider(id: number): void {
     this.processingId = id;
     this.actionMsg    = '';
-    this.demSvc.validerParVerificateur(id).subscribe({
+    this.demSvc.validerParValidateurStructure(id, this.user!.id).subscribe({
       next: (d) => {
         this.processingId = null;
         this.actionMsg = `Demande #D-${d.id} validée.`;

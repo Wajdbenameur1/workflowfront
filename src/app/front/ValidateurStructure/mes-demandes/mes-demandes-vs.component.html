@@ -74,23 +74,62 @@
           </div>
         </div>
 
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-warning">
-              <div class="metric-top"><span class="metric-label">En attente</span><span class="metric-icon"><i class="bi bi-hourglass-split"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'ATTENTE' }}</div>
+        <ul class="nav nav-tabs mb-4" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [class.active]="activeTab === 'validated'" (click)="setActiveTab('validated')" type="button" role="tab">
+              <i class="bi bi-patch-check me-1"></i> Validées par moi ({{ validatedByMe.length }})
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [class.active]="activeTab === 'created'" (click)="setActiveTab('created')" type="button" role="tab">
+              <i class="bi bi-file-earmark-plus me-1"></i> Créées par moi ({{ createdByMe.length }})
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane" [class.show]="activeTab === 'validated'" [class.active]="activeTab === 'validated'" role="tabpanel">
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-warning">
+                  <div class="metric-top"><span class="metric-label">En attente</span><span class="metric-icon"><i class="bi bi-hourglass-split"></i></span></div>
+                  <div class="metric-value">{{ validatedByMe | countStatus:'ATTENTE' }}</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-primary">
+                  <div class="metric-top"><span class="metric-label">Validées par VS</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
+                  <div class="metric-value">{{ validatedByMe | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-danger">
+                  <div class="metric-top"><span class="metric-label">Rejetées</span><span class="metric-icon"><i class="bi bi-x-circle"></i></span></div>
+                  <div class="metric-value">{{ validatedByMe | countStatus:'REJETE' }}</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-primary">
-              <div class="metric-top"><span class="metric-label">Validées par VS</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-4">
-            <div class="metric-card metric-danger">
-              <div class="metric-top"><span class="metric-label">Rejetées</span><span class="metric-icon"><i class="bi bi-x-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'REJETE' }}</div>
+          <div class="tab-pane" [class.show]="activeTab === 'created'" [class.active]="activeTab === 'created'" role="tabpanel">
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-warning">
+                  <div class="metric-top"><span class="metric-label">En attente</span><span class="metric-icon"><i class="bi bi-hourglass-split"></i></span></div>
+                  <div class="metric-value">{{ createdByMe | countStatus:'ATTENTE' }}</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-primary">
+                  <div class="metric-top"><span class="metric-label">Validées par VS</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
+                  <div class="metric-value">{{ createdByMe | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="metric-card metric-danger">
+                  <div class="metric-top"><span class="metric-label">Rejetées</span><span class="metric-icon"><i class="bi bi-x-circle"></i></span></div>
+                  <div class="metric-value">{{ createdByMe | countStatus:'REJETE' }}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
