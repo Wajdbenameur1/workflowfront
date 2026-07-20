@@ -3,8 +3,10 @@ import { BrowserModule } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 import { CountStatusPipe } from './core/pipes/count-status.pipe';
+import { DashboardChartsComponent } from './shared/dashboard-charts/dashboard-charts.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
@@ -48,6 +50,7 @@ import { NouvelleDemandComponent } from './front/shared/nouvelle-demande/nouvell
 import { MesDemandesComponent } from './front/shared/mes-demandes/mes-demandes.component';
 import { NouvelleDemandePmComponent } from './front/ProfileMetier/nouvelle-demande/nouvelle-demande-pm.component';
 import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-demandes-pm.component';
+import { ChatbotComponent } from './shared/chatbot/chatbot.component';
 
 @NgModule({
   declarations: [
@@ -87,6 +90,7 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     // Shared
     NouvelleDemandComponent,
     MesDemandesComponent,
+    ChatbotComponent,
     // Pipes
     CountStatusPipe,
   ],
@@ -96,8 +100,9 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     ReactiveFormsModule,
     FormsModule,
     AppRoutingModule,
+    DashboardChartsComponent,
   ],
-  providers: [provideHttpClient()],
+  providers: [provideHttpClient(), provideCharts(withDefaultRegisterables())],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

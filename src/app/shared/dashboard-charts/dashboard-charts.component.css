@@ -1,0 +1,14 @@
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  padding-top: 0.5rem;
+}
+
+.chart-canvas-sm {
+  height: 260px;
+}
+
+.chart-canvas-wrap canvas {
+  max-height: 100%;
+}

@@ -1,0 +1,61 @@
+<section class="row g-3 mt-1">
+  <div class="col-12 col-xl-7">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h5 mb-1 section-title">
+          <i class="bi bi-bar-chart-line"></i><span>Évolution mensuelle</span>
+        </h2>
+        <p class="text-muted mb-0">Volume de demandes par mois</p>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas *ngIf="hasMonthly" baseChart type="bar" [data]="monthlyData" [options]="barOptions"></canvas>
+        <div class="chart-empty text-muted text-center py-5" *ngIf="!hasMonthly">
+          <i class="bi bi-bar-chart fs-2 d-block mb-2 opacity-50"></i>
+          Aucune donnée sur cette période.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h5 mb-1 section-title"><i class="bi bi-pie-chart"></i><span>Répartition par statut</span></h2>
+        <p class="text-muted mb-0">Part de chaque statut</p>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas *ngIf="hasStatus" baseChart type="doughnut" [data]="statusData" [options]="doughnutOptions"></canvas>
+        <div class="chart-empty text-muted text-center py-5" *ngIf="!hasStatus">
+          <i class="bi bi-pie-chart fs-2 d-block mb-2 opacity-50"></i>
+          Aucune donnée.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mt-1">
+  <div class="col-12 col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h3 class="h6 mb-0 section-title"><i class="bi bi-tags"></i><span>Répartition par type</span></h3>
+      </div>
+      <div class="chart-canvas-wrap chart-canvas-sm">
+        <canvas *ngIf="hasType" baseChart type="doughnut" [data]="typeData" [options]="doughnutOptions"></canvas>
+        <div class="chart-empty text-muted text-center py-5" *ngIf="!hasType">Aucune donnée.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h3 class="h6 mb-0 section-title"><i class="bi bi-diagram-3"></i><span>Répartition par entité</span></h3>
+      </div>
+      <div class="chart-canvas-wrap chart-canvas-sm">
+        <canvas *ngIf="hasPartie" baseChart type="doughnut" [data]="partieData" [options]="doughnutOptions"></canvas>
+        <div class="chart-empty text-muted text-center py-5" *ngIf="!hasPartie">Aucune donnée.</div>
+      </div>
+    </div>
+  </div>
+</section>
