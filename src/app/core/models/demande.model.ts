@@ -27,6 +27,7 @@ export interface DemandeDto {
   status: DemandeStatus;
   partie: PartieDemande;
   partieId?: number;
+  partieNom?: string;
   dateDemande: string;
   dateApprobation?: string;
   userId: number;

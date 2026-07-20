@@ -135,6 +135,7 @@
                   <th class="ps-3">N°</th>
                   <th>Type</th>
                   <th>Partie</th>
+                  <th>Nom</th>
                   <th>Date</th>
                   <th>Statut</th>
                 </tr>
@@ -151,10 +152,10 @@
                   <td>
                     <span class="d-flex align-items-center gap-2">
                       <i class="bi text-muted" [ngClass]="partieIcon(d.partie)"></i>
-                      <span class="small">{{ d.partie | titlecase }}</span>
-                      <span class="text-muted small" *ngIf="d.partieId">#{{ d.partieId }}</span>
+                      <span class="small">{{ partieLabel(d.partie) }}</span>
                     </span>
                   </td>
+                  <td class="small text-muted">{{ d.partieNom || '—' }}</td>
                   <td class="text-muted small">{{ d.dateDemande | date:'dd/MM/yyyy HH:mm' }}</td>
                   <td><span class="badge" [ngClass]="statusClass(d.status)">{{ statusLabel(d.status) }}</span></td>
                 </tr>
@@ -184,7 +185,7 @@
         <span class="badge text-bg-secondary">{{ typeLabel(selectedDetail.type) }}</span>
         <span class="badge text-bg-light text-dark border">
           <i class="bi me-1" [ngClass]="partieIcon(selectedDetail.partie)"></i>
-          {{ partieLabel(selectedDetail.partie) }}<span *ngIf="selectedDetail.partieId"> #{{ selectedDetail.partieId }}</span>
+          {{ partieLabel(selectedDetail.partie) }}<span *ngIf="selectedDetail.partieNom"> — {{ selectedDetail.partieNom }}</span>
         </span>
         <span class="badge" [ngClass]="statusClass(selectedDetail.status)">{{ statusLabel(selectedDetail.status) }}</span>
         <span class="badge text-bg-light text-muted border">{{ selectedDetail.dateDemande | date:'dd/MM/yyyy HH:mm' }}</span>
