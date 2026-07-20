@@ -129,10 +129,10 @@
                 <span class="panel-badge">+10,2%</span>
               </div>
               <div class="chart-bars modern-bars">
-                <div class="chart-column" [ngStyle]="{'--bar-height': b.value + '%'}" *ngFor="let b of chartBars">
+                <div class="chart-column" [ngStyle]="{'--bar-height': b.heightPercent + '%'}" *ngFor="let b of chartBars">
                   <span></span>
                   <small>{{ b.month }}</small>
-                  <strong>{{ b.value }}</strong>
+                  <strong>{{ b.count }}</strong>
                 </div>
               </div>
             </div>

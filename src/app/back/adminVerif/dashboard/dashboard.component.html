@@ -123,6 +123,7 @@
           <p class="text-muted mt-2 mb-0">Chargement des statistiques…</p>
         </div>
 
+        <ng-container *ngIf="!isLoading">
         <section class="row g-3 mt-1">
           <div class="col-12 col-xl-7">
             <div class="panel modern-panel">
@@ -134,10 +135,10 @@
                 <span class="panel-badge">+12,4%</span>
               </div>
               <div class="chart-bars modern-bars">
-                <div class="chart-column" [ngStyle]="{'--bar-height': b.value + '%'}" *ngFor="let b of chartBars">
+                <div class="chart-column" [ngStyle]="{'--bar-height': b.heightPercent + '%'}" *ngFor="let b of chartBars">
                   <span></span>
                   <small>{{ b.month }}</small>
-                  <strong>{{ b.value }}</strong>
+                  <strong>{{ b.count }}</strong>
                 </div>
               </div>
             </div>
