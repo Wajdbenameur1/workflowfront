@@ -47,9 +47,21 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
   ];
 
   chartBars = [
-    { month: 'Jan', heightClass: 'bar-42' }, { month: 'Fév', heightClass: 'bar-51' },
-    { month: 'Mar', heightClass: 'bar-58' }, { month: 'Avr', heightClass: 'bar-66' },
-    { month: 'Mai', heightClass: 'bar-72' }, { month: 'Jun', heightClass: 'bar-83' },
+    { month: 'Jan', value: 42 }, { month: 'Fév', value: 51 },
+    { month: 'Mar', value: 58 }, { month: 'Avr', value: 66 },
+    { month: 'Mai', value: 72 }, { month: 'Jun', value: 83 },
+  ];
+
+  ringStats = [
+    { label: 'En cours', progress: 58, color: '#f59e0b', detail: '5 dossiers actifs' },
+    { label: 'Validées', progress: 84, color: '#10b981', detail: '6 dossiers clôturés' },
+    { label: 'À compléter', progress: 33, color: '#d7263d', detail: '1 dossier incomplet' },
+  ];
+
+  progressItems = [
+    { label: 'Complétude', value: '87%', percent: 87, color: '#10b981' },
+    { label: 'Temps de réponse', value: '1.2j', percent: 72, color: '#d7263d' },
+    { label: 'Qualité du dossier', value: '9/10', percent: 90, color: '#f59e0b' },
   ];
 
   activity = [

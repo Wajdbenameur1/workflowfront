@@ -47,9 +47,21 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
   ];
 
   chartBars = [
-    { month: 'Jan', heightClass: 'bar-42' }, { month: 'Fév', heightClass: 'bar-58' },
-    { month: 'Mar', heightClass: 'bar-51' }, { month: 'Avr', heightClass: 'bar-72' },
-    { month: 'Mai', heightClass: 'bar-66' }, { month: 'Jun', heightClass: 'bar-83' },
+    { month: 'Jan', value: 42 }, { month: 'Fév', value: 58 },
+    { month: 'Mar', value: 51 }, { month: 'Avr', value: 72 },
+    { month: 'Mai', value: 66 }, { month: 'Jun', value: 83 },
+  ];
+
+  ringStats = [
+    { label: 'À vérifier', progress: 72, color: '#d7263d', detail: '18 dossiers urgents' },
+    { label: 'Vérifiées', progress: 86, color: '#10b981', detail: '128 traitements clôturés' },
+    { label: 'En attente', progress: 54, color: '#f59e0b', detail: '17 dossiers retenus' },
+  ];
+
+  progressItems = [
+    { label: 'Temps moyen de traitement', value: '2.4j', percent: 82, color: '#d7263d' },
+    { label: 'Taux de conformité', value: '94%', percent: 94, color: '#10b981' },
+    { label: 'Dossiers prioritaires', value: '18', percent: 68, color: '#f59e0b' },
   ];
 
   activity = [

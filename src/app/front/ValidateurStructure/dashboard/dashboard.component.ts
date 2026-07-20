@@ -47,9 +47,21 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
   ];
 
   chartBars = [
-    { month: 'Jan', heightClass: 'bar-58' }, { month: 'Fév', heightClass: 'bar-42' },
-    { month: 'Mar', heightClass: 'bar-72' }, { month: 'Avr', heightClass: 'bar-66' },
-    { month: 'Mai', heightClass: 'bar-51' }, { month: 'Jun', heightClass: 'bar-83' },
+    { month: 'Jan', value: 58 }, { month: 'Fév', value: 42 },
+    { month: 'Mar', value: 72 }, { month: 'Avr', value: 66 },
+    { month: 'Mai', value: 51 }, { month: 'Jun', value: 83 },
+  ];
+
+  ringStats = [
+    { label: 'Conformes', progress: 76, color: '#10b981', detail: '87 structures validées' },
+    { label: 'À corriger', progress: 41, color: '#f59e0b', detail: '4 dossiers à revoir' },
+    { label: 'Non conformes', progress: 22, color: '#d7263d', detail: '2 cas critiques' },
+  ];
+
+  progressItems = [
+    { label: 'Niveau de conformité', value: '92%', percent: 92, color: '#10b981' },
+    { label: 'Vérifications complètes', value: '84%', percent: 84, color: '#d7263d' },
+    { label: 'Dossiers urgents', value: '2', percent: 56, color: '#f59e0b' },
   ];
 
   activity = [

@@ -47,9 +47,21 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
   ];
 
   chartBars = [
-    { month: 'Jan', heightClass: 'bar-51' }, { month: 'Fév', heightClass: 'bar-66' },
-    { month: 'Mar', heightClass: 'bar-42' }, { month: 'Avr', heightClass: 'bar-83' },
-    { month: 'Mai', heightClass: 'bar-72' }, { month: 'Jun', heightClass: 'bar-58' },
+    { month: 'Jan', value: 51 }, { month: 'Fév', value: 66 },
+    { month: 'Mar', value: 42 }, { month: 'Avr', value: 83 },
+    { month: 'Mai', value: 72 }, { month: 'Jun', value: 58 },
+  ];
+
+  ringStats = [
+    { label: 'Approuvées', progress: 88, color: '#10b981', detail: '214 décisions validées' },
+    { label: 'À revoir', progress: 41, color: '#f59e0b', detail: '11 dossiers à compléter' },
+    { label: 'Rejetées', progress: 28, color: '#d7263d', detail: '9 cas urgents' },
+  ];
+
+  progressItems = [
+    { label: 'Cadence d’approbation', value: '1.8j', percent: 76, color: '#d7263d' },
+    { label: 'Taux de satisfaction', value: '91%', percent: 91, color: '#10b981' },
+    { label: 'Retour qualité', value: '7/10', percent: 70, color: '#f59e0b' },
   ];
 
   activity = [

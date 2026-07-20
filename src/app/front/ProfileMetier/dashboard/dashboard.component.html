@@ -119,18 +119,73 @@
           </div>
         </section>
         <section class="row g-3 mt-1">
-          <div class="col-12 col-xl-8">
-            <div class="panel">
-              <div class="panel-header"><h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow"></i><span>Mes demandes par mois</span></h2></div>
-              <div class="chart-bars">
-                <div class="chart-column" [ngClass]="b.heightClass" *ngFor="let b of chartBars"><span></span><small>{{ b.month }}</small></div>
+          <div class="col-12 col-xl-7">
+            <div class="panel modern-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow"></i><span>Mes demandes par mois</span></h2>
+                  <p class="text-muted mb-0">Suivi mensuel de votre activité et de vos traitements.</p>
+                </div>
+                <span class="panel-badge">+8,3%</span>
+              </div>
+              <div class="chart-bars modern-bars">
+                <div class="chart-column" [ngStyle]="{'--bar-height': b.value + '%'}" *ngFor="let b of chartBars">
+                  <span></span>
+                  <small>{{ b.month }}</small>
+                  <strong>{{ b.value }}</strong>
+                </div>
               </div>
             </div>
           </div>
-          <div class="col-12 col-xl-4">
-            <div class="panel h-100">
+          <div class="col-12 col-xl-5">
+            <div class="panel modern-panel h-100">
+              <div class="panel-header">
+                <div>
+                  <h2 class="h5 mb-1 section-title"><i class="bi bi-pie-chart-fill"></i><span>État des demandes</span></h2>
+                  <p class="text-muted mb-0">Répartition de vos dossiers sur le mois.</p>
+                </div>
+              </div>
+              <div class="ring-grid">
+                <div class="ring-card" *ngFor="let ring of ringStats">
+                  <div class="ring-chart" [ngStyle]="{'--progress': ring.progress + '%', '--ring-color': ring.color}">
+                    <div class="ring-inner">{{ ring.progress }}%</div>
+                  </div>
+                  <div>
+                    <p class="mb-1 fw-semibold">{{ ring.label }}</p>
+                    <p class="text-muted small mb-0">{{ ring.detail }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="row g-3 mt-1">
+          <div class="col-12 col-lg-7">
+            <div class="panel modern-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="h5 mb-1 section-title"><i class="bi bi-bar-chart-line"></i><span>Progression</span></h2>
+                  <p class="text-muted mb-0">Évolution de la qualité et de la complétude.</p>
+                </div>
+              </div>
+              <div class="progress-list">
+                <div class="progress-row" *ngFor="let item of progressItems">
+                  <div class="progress-label-row">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" [style.width]="item.percent + '%'" [style.background]="item.color"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="panel modern-panel h-100">
               <div class="panel-header"><h2 class="h5 mb-1 section-title"><i class="bi bi-activity"></i><span>Activité récente</span></h2></div>
-              <div class="activity-list">
+              <div class="activity-list modern-activity">
                 <div class="activity-item" *ngFor="let a of activity">
                   <span class="activity-dot" [ngClass]="a.dotClass"></span>
                   <div><p class="mb-1 fw-semibold">{{ a.title }}</p><p class="text-muted small mb-0">{{ a.description }}</p></div>
