@@ -195,61 +195,25 @@
                   <h2 class="h5 mb-1 section-title"><i class="bi bi-activity"></i><span>Activité récente</span></h2>
                 </div>
               </div>
-              <div class="activity-list modern-activity">
+              <div class="activity-empty text-muted small text-center py-4" *ngIf="activity.length === 0">
+                <i class="bi bi-bell-slash d-block mb-2 fs-4 opacity-50"></i>
+                Aucune activité récente.
+              </div>
+              <div class="activity-list" *ngIf="activity.length > 0">
                 <div class="activity-item" *ngFor="let a of activity">
                   <span class="activity-dot" [ngClass]="a.dotClass"></span>
                   <div>
-                    <h2 class="h5 mb-1 section-title">
-                      <i class="bi bi-bar-chart-line"></i><span>Demandes par mois</span>
-                    </h2>
-                    <p class="text-muted mb-0">
-                      Volume sur les 12 derniers mois
-                      <span class="fw-semibold ms-1">· {{ chartTotal }} demande(s) au total</span>
+                    <p class="mb-1 fw-semibold">{{ a.title }}</p>
+                    <p class="text-muted small mb-1">{{ a.description }}</p>
+                    <p class="text-muted small mb-0" *ngIf="a.time">
+                      <i class="bi bi-clock me-1"></i>{{ a.time | date:'dd/MM/yyyy HH:mm' }}
                     </p>
                   </div>
                 </div>
-
-                <div class="chart-empty text-muted text-center py-4" *ngIf="chartTotal === 0">
-                  <i class="bi bi-bar-chart fs-2 d-block mb-2 opacity-50"></i>
-                  Aucune demande enregistrée sur cette période.
-                </div>
-
-                <div class="chart-bars chart-bars-12" *ngIf="chartTotal > 0">
-                  <div class="chart-column" *ngFor="let b of chartBars">
-                    <div class="chart-bar-wrap">
-                      <span class="chart-count">{{ b.count }}</span>
-                      <span class="chart-bar" [style.height.%]="b.heightPercent"></span>
-                    </div>
-                    <small>{{ b.month }}<br><span class="chart-year">{{ b.year }}</span></small>
-                  </div>
-                </div>
               </div>
             </div>
-
-            <div class="col-12 col-xl-4">
-              <div class="panel h-100">
-                <div class="panel-header">
-                  <h2 class="h5 mb-1 section-title"><i class="bi bi-activity"></i><span>Activité récente</span></h2>
-                </div>
-                <div class="activity-empty text-muted small text-center py-4" *ngIf="activity.length === 0">
-                  <i class="bi bi-bell-slash d-block mb-2 fs-4 opacity-50"></i>
-                  Aucune activité récente.
-                </div>
-                <div class="activity-list" *ngIf="activity.length > 0">
-                  <div class="activity-item" *ngFor="let a of activity">
-                    <span class="activity-dot" [ngClass]="a.dotClass"></span>
-                    <div>
-                      <p class="mb-1 fw-semibold">{{ a.title }}</p>
-                      <p class="text-muted small mb-1">{{ a.description }}</p>
-                      <p class="text-muted small mb-0" *ngIf="a.time">
-                        <i class="bi bi-clock me-1"></i>{{ a.time | date:'dd/MM/yyyy HH:mm' }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          </div>
+        </section>
 
           <section class="row g-3 mt-1">
             <div class="col-12 col-lg-4">
