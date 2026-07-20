@@ -117,22 +117,22 @@
             </article>
           </div>
         </section>
+        <app-dashboard-charts
+          [monthly]="chartBars"
+          [statusDistribution]="statusDistribution"
+          [typeDistribution]="typeDistribution"
+          [partieDistribution]="partieDistribution">
+        </app-dashboard-charts>
+
         <section class="row g-3 mt-1">
-          <div class="col-12 col-xl-8">
-            <div class="panel">
-              <div class="panel-header"><h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow"></i><span>Mes demandes par mois</span></h2></div>
-                <div class="chart-bars">
-                  <div class="chart-column" *ngFor="let b of chartBars">
-                    <span [style.height.%]="b.heightPercent">{{ b.count }}</span>
-                    <small>{{ b.month }} {{ b.year }}</small>
-                  </div>
-                </div>
-            </div>
-          </div>
-          <div class="col-12 col-xl-4">
+          <div class="col-12">
             <div class="panel h-100">
               <div class="panel-header"><h2 class="h5 mb-1 section-title"><i class="bi bi-activity"></i><span>Activité récente</span></h2></div>
-              <div class="activity-list">
+              <div class="activity-empty text-muted small text-center py-4" *ngIf="activity.length === 0">
+                <i class="bi bi-bell-slash d-block mb-2 fs-4 opacity-50"></i>
+                Aucune activité récente.
+              </div>
+              <div class="activity-list" *ngIf="activity.length > 0">
                 <div class="activity-item" *ngFor="let a of activity">
                   <span class="activity-dot" [ngClass]="a.dotClass"></span>
                   <div><p class="mb-1 fw-semibold">{{ a.title }}</p><p class="text-muted small mb-0">{{ a.description }}</p></div>
@@ -141,67 +141,7 @@
             </div>
           </div>
         </section>
-        <section class="row g-3 mt-1">
-          <div class="col-12 col-lg-4">
-            <div class="panel h-100">
-              <div class="panel-header">
-                <h3 class="h6 mb-0 section-title"><i class="bi bi-pie-chart"></i><span>Par statut</span></h3>
-              </div>
-              <div class="distribution-list">
-                <div class="distribution-empty text-muted small" *ngIf="statusDistribution.length === 0">Aucune donnée.</div>
-                <div class="distribution-item" *ngFor="let item of statusDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
-                  <div class="distribution-track">
-                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <div class="col-12 col-lg-4">
-            <div class="panel h-100">
-              <div class="panel-header">
-                <h3 class="h6 mb-0 section-title"><i class="bi bi-tags"></i><span>Par type</span></h3>
-              </div>
-              <div class="distribution-list">
-                <div class="distribution-empty text-muted small" *ngIf="typeDistribution.length === 0">Aucune donnée.</div>
-                <div class="distribution-item" *ngFor="let item of typeDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
-                  <div class="distribution-track">
-                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-lg-4">
-            <div class="panel h-100">
-              <div class="panel-header">
-                <h3 class="h6 mb-0 section-title"><i class="bi bi-diagram-3"></i><span>Par entité</span></h3>
-              </div>
-              <div class="distribution-list">
-                <div class="distribution-empty text-muted small" *ngIf="partieDistribution.length === 0">Aucune donnée.</div>
-                <div class="distribution-item" *ngFor="let item of partieDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
-                  <div class="distribution-track">
-                    <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
     </main>
     <footer class="admin-footer"><div class="container-fluid px-3 px-lg-4"><span>© 2026 Attijari Bank — Profil Métier</span></div></footer>
