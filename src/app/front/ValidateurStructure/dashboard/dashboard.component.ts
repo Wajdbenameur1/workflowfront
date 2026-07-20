@@ -71,6 +71,27 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
         this.metrics[3].value = String(stats['enAttenteApprob'] ?? 0);
         this.metrics[4].value = String(stats['nonConformes'] ?? 0);
         this.metrics[5].value = String(stats['tauxValidation'] ?? 0) + '%';
+
+        const total         = stats['total']         ?? 0;
+        const validees      = stats['validees']      ?? 0;
+        const nonConformes  = stats['nonConformes']  ?? 0;
+        const aValider      = stats['aValider']      ?? 0;
+        const enAttenteVerif = stats['enAttenteVerif'] ?? 0;
+        const enAttenteApprob = stats['enAttenteApprob'] ?? 0;
+
+        this.ringStats = [
+          { label: 'Validées',    progress: total > 0 ? Math.round((validees     / total) * 100) : 0, color: '#22c55e', detail: `${validees} traitées`     },
+          { label: 'Rejetées',    progress: total > 0 ? Math.round((nonConformes / total) * 100) : 0, color: '#ef4444', detail: `${nonConformes} rejetées`  },
+          { label: 'En attente',  progress: total > 0 ? Math.round((aValider     / total) * 100) : 0, color: '#f59e0b', detail: `${aValider} à valider`    },
+        ];
+
+        this.progressItems = [
+          { label: 'À valider',       value: String(aValider),       percent: total > 0 ? Math.round((aValider       / total) * 100) : 0, color: '#f59e0b' },
+          { label: 'Validées',        value: String(validees),       percent: total > 0 ? Math.round((validees       / total) * 100) : 0, color: '#22c55e' },
+          { label: 'Attente vérif.', value: String(enAttenteVerif), percent: total > 0 ? Math.round((enAttenteVerif  / total) * 100) : 0, color: '#3b82f6' },
+          { label: 'Attente approb.', value: String(enAttenteApprob), percent: total > 0 ? Math.round((enAttenteApprob / total) * 100) : 0, color: '#6366f1' },
+          { label: 'Non conformes',   value: String(nonConformes),   percent: total > 0 ? Math.round((nonConformes   / total) * 100) : 0, color: '#ef4444' },
+        ];
       })
     );
     
@@ -108,7 +129,7 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
 
     this.sub.add(
       this.demandeService.statsByStatus().subscribe(s =>
-        this.statusDistribution = this.toDistribution(s, k => k, k => this.statusBarClass(k))
+        this.statusDistribution = this.toDistribution(s, k => this.statusLabel(k), k => this.statusBarClass(k))
       )
     );
     this.sub.add(
@@ -118,7 +139,7 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
     );
     this.sub.add(
       this.demandeService.statsByPartie().subscribe(p =>
-        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => this.partieBarClass(k))
       )
     );
   }
@@ -138,6 +159,17 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
         percent: total > 0 ? Math.round((count / total) * 100) : 0,
         barClass: barClassFn(key)
       }));
+  }
+
+  private statusLabel(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'En attente',
+      VALIDE_ADMIN_VERIFICATEUR: 'Vérifiée',
+      VALIDE_ADMIN_APPROBATEUR: 'En attente approbation',
+      VALIDE: 'Validée',
+      REJETE: 'Non conforme',
+    };
+    return map[status] ?? status;
   }
 
   private statusBarClass(status: string): string {
@@ -181,6 +213,20 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
       inconnu: 'Autre',
     };
     return map[partie] ?? partie;
+  }
+
+  private partieBarClass(partie: string): string {
+    const map: Record<string, string> = {
+      agence:     'bar-primary',
+      table:      'bar-info',
+      marche:     'bar-success',
+      operation:  'bar-warning',
+      specialite: 'bar-secondary',
+      produit:    'bar-danger',
+      segment:    'bar-muted',
+      inconnu:    'bar-muted',
+    };
+    return map[partie] ?? 'bar-primary';
   }
 
   private calculateBarPercent(count: number, maxCount: number): number {

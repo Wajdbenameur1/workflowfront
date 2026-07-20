@@ -65,6 +65,23 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
         this.metrics[2].value = String(stats['validees'] ?? 0);
         this.metrics[3].value = String(stats['rejetees'] ?? 0);
         this.metrics[4].value = String(stats['tauxSucces'] ?? 0) + '%';
+
+        const total   = stats['total']   ?? 0;
+        const validees = stats['validees'] ?? 0;
+        const rejetees = stats['rejetees'] ?? 0;
+        const enCours  = stats['enCours']  ?? 0;
+
+        this.ringStats = [
+          { label: 'Validées',   progress: total > 0 ? Math.round((validees / total) * 100) : 0, color: '#22c55e', detail: `${validees} approuvées` },
+          { label: 'En cours',   progress: total > 0 ? Math.round((enCours  / total) * 100) : 0, color: '#f59e0b', detail: `${enCours} en traitement` },
+          { label: 'Rejetées',   progress: total > 0 ? Math.round((rejetees / total) * 100) : 0, color: '#ef4444', detail: `${rejetees} refusées`    },
+        ];
+
+        this.progressItems = [
+          { label: 'En cours',  value: String(enCours),  percent: total > 0 ? Math.round((enCours  / total) * 100) : 0, color: '#f59e0b' },
+          { label: 'Validées',  value: String(validees),  percent: total > 0 ? Math.round((validees / total) * 100) : 0, color: '#22c55e' },
+          { label: 'Rejetées',  value: String(rejetees),  percent: total > 0 ? Math.round((rejetees / total) * 100) : 0, color: '#ef4444' },
+        ];
       })
     );
     
@@ -93,7 +110,7 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
 
     this.sub.add(
       this.demandeService.statsByStatus().subscribe(s =>
-        this.statusDistribution = this.toDistribution(s, k => k, k => this.statusBarClass(k))
+        this.statusDistribution = this.toDistribution(s, k => this.statusLabel(k), k => this.statusBarClass(k))
       )
     );
     this.sub.add(
@@ -103,7 +120,7 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
     );
     this.sub.add(
       this.demandeService.statsByPartie().subscribe(p =>
-        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => this.partieBarClass(k))
       )
     );
   }
@@ -123,6 +140,17 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
         percent: total > 0 ? Math.round((count / total) * 100) : 0,
         barClass: barClassFn(key)
       }));
+  }
+
+  private statusLabel(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'En attente',
+      VALIDE_ADMIN_VERIFICATEUR: 'Vérifiée',
+      VALIDE_ADMIN_APPROBATEUR: 'En attente approbation',
+      VALIDE: 'Validée',
+      REJETE: 'Rejetée',
+    };
+    return map[status] ?? status;
   }
 
   private statusBarClass(status: string): string {
@@ -166,6 +194,20 @@ export class ProfileMetierDashboardComponent implements OnInit, OnDestroy {
       inconnu: 'Autre',
     };
     return map[partie] ?? partie;
+  }
+
+  private partieBarClass(partie: string): string {
+    const map: Record<string, string> = {
+      agence:     'bar-primary',
+      table:      'bar-info',
+      marche:     'bar-success',
+      operation:  'bar-warning',
+      specialite: 'bar-secondary',
+      produit:    'bar-danger',
+      segment:    'bar-muted',
+      inconnu:    'bar-muted',
+    };
+    return map[partie] ?? 'bar-primary';
   }
 
   private calculateBarPercent(count: number, maxCount: number): number {

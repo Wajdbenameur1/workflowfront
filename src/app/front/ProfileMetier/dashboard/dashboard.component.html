@@ -202,10 +202,9 @@
               <div class="distribution-list">
                 <div class="distribution-empty text-muted small" *ngIf="statusDistribution.length === 0">Aucune donnée.</div>
                 <div class="distribution-item" *ngFor="let item of statusDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
+                  <span class="distribution-color-dot" [ngClass]="item.barClass"></span>
+                  <span class="distribution-label">{{ item.label }}</span>
+                  <span class="distribution-meta">{{ item.count }} ({{ item.percent }}%)</span>
                   <div class="distribution-track">
                     <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
                   </div>
@@ -222,10 +221,9 @@
               <div class="distribution-list">
                 <div class="distribution-empty text-muted small" *ngIf="typeDistribution.length === 0">Aucune donnée.</div>
                 <div class="distribution-item" *ngFor="let item of typeDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
+                  <span class="distribution-color-dot" [ngClass]="item.barClass"></span>
+                  <span class="distribution-label">{{ item.label }}</span>
+                  <span class="distribution-meta">{{ item.count }} ({{ item.percent }}%)</span>
                   <div class="distribution-track">
                     <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
                   </div>
@@ -242,10 +240,9 @@
               <div class="distribution-list">
                 <div class="distribution-empty text-muted small" *ngIf="partieDistribution.length === 0">Aucune donnée.</div>
                 <div class="distribution-item" *ngFor="let item of partieDistribution">
-                  <div class="distribution-head">
-                    <span class="label">{{ item.label }}</span>
-                    <strong class="meta">{{ item.count }} <small class="text-muted">({{ item.percent }}%)</small></strong>
-                  </div>
+                  <span class="distribution-color-dot" [ngClass]="item.barClass"></span>
+                  <span class="distribution-label">{{ item.label }}</span>
+                  <span class="distribution-meta">{{ item.count }} ({{ item.percent }}%)</span>
                   <div class="distribution-track">
                     <span class="distribution-bar" [ngClass]="item.barClass" [style.width.%]="item.percent"></span>
                   </div>
