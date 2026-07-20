@@ -1,0 +1,54 @@
+<div class="chatbot-wrapper">
+  <button class="chatbot-toggle btn btn-primary rounded-pill shadow" type="button" (click)="toggleChat()" [attr.aria-expanded]="isOpen">
+    <i class="bi bi-chat-dots-fill me-2"></i>
+    <span>{{ isOpen ? 'Fermer' : 'Assistant' }}</span>
+  </button>
+
+  <div class="chatbot-panel shadow" *ngIf="isOpen">
+    <div class="chatbot-header">
+      <div>
+        <h5 class="mb-0">Assistant référentiel</h5>
+        <small>Questions sur les agences, produits, demandes et plus encore</small>
+      </div>
+      <button class="btn btn-link text-white p-0" type="button" (click)="toggleChat()" aria-label="Fermer le chat">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="chatbot-body">
+      <div *ngIf="messages.length === 0 && !isLoading" class="empty-state">
+        Bonjour 👋 Posez votre question au chatbot pour obtenir de l’aide dans l’application.
+      </div>
+
+      <div *ngFor="let message of messages" class="message" [ngClass]="message.sender === 'user' ? 'message-user' : 'message-bot'">
+        <div class="bubble">
+          {{ message.text }}
+        </div>
+      </div>
+
+      <div *ngIf="isLoading" class="message message-bot">
+        <div class="bubble typing">Réflexion en cours…</div>
+      </div>
+    </div>
+
+    <div class="chatbot-footer">
+      <div *ngIf="errorMessage" class="alert alert-danger py-2 mb-2">
+        {{ errorMessage }}
+      </div>
+
+      <div class="input-group">
+        <input
+          class="form-control"
+          type="text"
+          [(ngModel)]="input"
+          (keyup.enter)="sendMessage()"
+          placeholder="Écrivez votre question..."
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="button" (click)="sendMessage()" [disabled]="isLoading">
+          Envoyer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
