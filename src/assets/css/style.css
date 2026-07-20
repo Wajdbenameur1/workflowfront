@@ -937,14 +937,75 @@ a { text-decoration: none; }
 
 /* Distribution list refinements */
 .distribution-list { gap: 0.75rem; }
-.distribution-item { display: grid; gap: 0.35rem; align-items: center; }
-.distribution-head { font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; }
-.distribution-head .label { font-weight: 700; color: var(--admin-text); }
-.distribution-head .meta { color: var(--admin-muted); font-weight: 700; font-size: 0.78rem; }
-.distribution-track { height: 10px; border-radius: 999px; background: var(--admin-surface-soft); overflow: hidden; }
-.distribution-bar { height: 100%; border-radius: 999px; transition: width 0.4s cubic-bezier(.2,.9,.2,1); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-.distribution-percent { display: inline-grid; place-items: center; min-width: 40px; height: 28px; border-radius: 999px; background: rgba(0,0,0,0.04); color: var(--admin-text); font-weight: 700; font-size: 0.78rem; }
-.distribution-head .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72%; }
+.distribution-list { display: flex; flex-direction: column; gap: 0.45rem; }
+.distribution-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: var(--admin-surface-soft, #f1f5f9);
+}
+.distribution-item:hover { background: rgba(0,0,0,0.05); }
+.distribution-color-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.distribution-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--admin-text);
+  flex: 0 0 auto;
+  min-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.distribution-meta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--admin-muted);
+  flex: 0 0 auto;
+  min-width: 52px;
+  text-align: right;
+  white-space: nowrap;
+}
+.distribution-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.10);
+  overflow: hidden;
+}
+.distribution-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.55s cubic-bezier(.2,.9,.2,1);
+  min-width: 4px;
+}
+/* legacy selectors kept for compatibility */
+.distribution-head { display: none; }
+.distribution-percent { display: none; }
+
+/* ── Distribution bar & dot colors ── */
+.distribution-bar.bar-primary,   .distribution-color-dot.bar-primary   { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.distribution-bar.bar-success,   .distribution-color-dot.bar-success   { background: linear-gradient(90deg, #16a34a, #22c55e); }
+.distribution-bar.bar-warning,   .distribution-color-dot.bar-warning   { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.distribution-bar.bar-danger,    .distribution-color-dot.bar-danger    { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.distribution-bar.bar-info,      .distribution-color-dot.bar-info      { background: linear-gradient(90deg, #0891b2, #06b6d4); }
+.distribution-bar.bar-secondary, .distribution-color-dot.bar-secondary { background: linear-gradient(90deg, #6366f1, #818cf8); }
+.distribution-bar.bar-muted,     .distribution-color-dot.bar-muted     { background: linear-gradient(90deg, #9ca3af, #d1d5db); }
+
+/* ── Distribution bar colors ── */
+.distribution-bar.bar-primary,   .distribution-color-dot.bar-primary   { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.distribution-bar.bar-success,   .distribution-color-dot.bar-success   { background: linear-gradient(90deg, #16a34a, #22c55e); }
+.distribution-bar.bar-warning,   .distribution-color-dot.bar-warning   { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.distribution-bar.bar-danger,    .distribution-color-dot.bar-danger    { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.distribution-bar.bar-info,      .distribution-color-dot.bar-info      { background: linear-gradient(90deg, #0891b2, #06b6d4); }
+.distribution-bar.bar-secondary, .distribution-color-dot.bar-secondary { background: linear-gradient(90deg, #6366f1, #818cf8); }
+.distribution-bar.bar-muted,     .distribution-color-dot.bar-muted     { background: linear-gradient(90deg, #9ca3af, #d1d5db); }
 
 /* Slightly more prominent metric icons */
 .metric-icon { box-shadow: 0 6px 18px rgba(0,0,0,0.06); }

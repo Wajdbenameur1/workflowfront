@@ -70,6 +70,25 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
         this.metrics[3].value = String(stats['enAttente'] ?? 0);
         this.metrics[4].value = String(stats['rejetees'] ?? 0);
         this.metrics[5].value = String(stats['tauxApprobation'] ?? 0) + '%';
+
+        const total = stats['total'] ?? 0;
+        const approuvees = stats['approuvees'] ?? 0;
+        const rejetees   = stats['rejetees']   ?? 0;
+        const aApprouver = stats['aApprouver'] ?? 0;
+        const enCours    = stats['enCours']    ?? 0;
+
+        this.ringStats = [
+          { label: 'Approuvées', progress: total > 0 ? Math.round((approuvees / total) * 100) : 0, color: '#22c55e', detail: `${approuvees} approuvées` },
+          { label: 'Rejetées',   progress: total > 0 ? Math.round((rejetees   / total) * 100) : 0, color: '#ef4444', detail: `${rejetees} refusées`  },
+          { label: 'En attente', progress: total > 0 ? Math.round((aApprouver / total) * 100) : 0, color: '#f59e0b', detail: `${aApprouver} à approuver` },
+        ];
+
+        this.progressItems = [
+          { label: 'À approuver',  value: String(aApprouver), percent: total > 0 ? Math.round((aApprouver / total) * 100) : 0, color: '#f59e0b' },
+          { label: 'Approuvées',   value: String(approuvees), percent: total > 0 ? Math.round((approuvees / total) * 100) : 0, color: '#22c55e' },
+          { label: 'En vérif.',    value: String(enCours),    percent: total > 0 ? Math.round((enCours    / total) * 100) : 0, color: '#3b82f6' },
+          { label: 'Rejetées',     value: String(rejetees),   percent: total > 0 ? Math.round((rejetees   / total) * 100) : 0, color: '#ef4444' },
+        ];
       })
     );
     
@@ -107,7 +126,7 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
 
     this.sub.add(
       this.demandeService.statsByStatus().subscribe(s =>
-        this.statusDistribution = this.toDistribution(s, k => k, k => this.statusBarClass(k))
+        this.statusDistribution = this.toDistribution(s, k => this.statusLabel(k), k => this.statusBarClass(k))
       )
     );
     this.sub.add(
@@ -117,7 +136,7 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
     );
     this.sub.add(
       this.demandeService.statsByPartie().subscribe(p =>
-        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => this.partieBarClass(k))
       )
     );
   }
@@ -137,6 +156,17 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
         percent: total > 0 ? Math.round((count / total) * 100) : 0,
         barClass: barClassFn(key)
       }));
+  }
+
+  private statusLabel(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'En attente',
+      VALIDE_ADMIN_VERIFICATEUR: 'Vérifiée',
+      VALIDE_ADMIN_APPROBATEUR: 'En attente approbation',
+      VALIDE: 'Approuvée',
+      REJETE: 'Rejetée',
+    };
+    return map[status] ?? status;
   }
 
   private statusBarClass(status: string): string {
@@ -180,6 +210,20 @@ export class AdminApprobDashboardComponent implements OnInit, OnDestroy {
       inconnu: 'Autre',
     };
     return map[partie] ?? partie;
+  }
+
+  private partieBarClass(partie: string): string {
+    const map: Record<string, string> = {
+      agence:     'bar-primary',
+      table:      'bar-info',
+      marche:     'bar-success',
+      operation:  'bar-warning',
+      specialite: 'bar-secondary',
+      produit:    'bar-danger',
+      segment:    'bar-muted',
+      inconnu:    'bar-muted',
+    };
+    return map[partie] ?? 'bar-primary';
   }
 
   private calculateBarPercent(count: number, maxCount: number): number {

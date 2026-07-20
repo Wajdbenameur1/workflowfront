@@ -3,8 +3,6 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, AppNotification } from '../../../core/services/notification.service';
 import { DemandeService } from '../../../core/services/demande.service';
 import { DemandeDto } from '../../../core/models/demande.model';
-import { StatutService } from '../../../core/services/statut.service';
-import { RoleType } from '../../../core/models/user.model';
 import { Subscription } from 'rxjs';
 
 interface MetricCard {
@@ -39,7 +37,6 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
   auth         = inject(AuthService);
   notifService = inject(NotificationService);
   demandeService = inject(DemandeService);
-  private statutSvc = inject(StatutService);
   user         = this.auth.getCurrentUser();
 
   sidebarOpen  = true;
@@ -109,6 +106,25 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
             { label: 'Taux rejet', value: String(stats['tauxRejet'] ?? 0) + '%', icon: 'bi-slash-circle', variant: 'danger' },
             { label: 'En attente structure', value: String(stats['enAttenteStructure'] ?? 0), icon: 'bi-building', variant: 'warning' },
           ];
+
+          const total = stats['total'] ?? 0;
+          const verifiees = stats['verifiees'] ?? 0;
+          const rejetees = stats['rejetees'] ?? 0;
+          const aVerifier = stats['aVerifier'] ?? 0;
+          const enAttenteApprob = stats['enAttenteApprob'] ?? 0;
+
+          this.ringStats = [
+            { label: 'Vérifiées', progress: total > 0 ? Math.round((verifiees / total) * 100) : 0, color: '#22c55e', detail: `${verifiees} traitées` },
+            { label: 'Rejetées',  progress: total > 0 ? Math.round((rejetees  / total) * 100) : 0, color: '#ef4444', detail: `${rejetees} refusées` },
+            { label: 'En attente', progress: total > 0 ? Math.round((aVerifier / total) * 100) : 0, color: '#f59e0b', detail: `${aVerifier} à vérifier` },
+          ];
+
+          this.progressItems = [
+            { label: 'À vérifier',       value: String(aVerifier),      percent: total > 0 ? Math.round((aVerifier      / total) * 100) : 0, color: '#f59e0b' },
+            { label: 'Vérifiées',        value: String(verifiees),      percent: total > 0 ? Math.round((verifiees      / total) * 100) : 0, color: '#22c55e' },
+            { label: 'Attente approb.',  value: String(enAttenteApprob), percent: total > 0 ? Math.round((enAttenteApprob / total) * 100) : 0, color: '#3b82f6' },
+            { label: 'Rejetées',         value: String(rejetees),        percent: total > 0 ? Math.round((rejetees        / total) * 100) : 0, color: '#ef4444' },
+          ];
         },
         error: () => { this.isLoading = false; }
       })
@@ -143,7 +159,7 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
       this.demandeService.statsByStatus().subscribe(s =>
         this.statusDistribution = this.toDistribution(
           s,
-          k => this.statutSvc.label(k, this.role),
+          k => this.statusLabel(k),
           k => this.statusBarClass(k)
         )
       )
@@ -159,7 +175,7 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
     );
     this.sub.add(
       this.demandeService.statsByPartie().subscribe(p =>
-        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => 'bar-primary')
+        this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => this.partieBarClass(k))
       )
     );
 
@@ -175,7 +191,6 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
     );
   }
 
-  private get role(): RoleType | null { return this.user?.role ?? null; }
 
   private toDistribution(
     data: Record<string, number>,
@@ -192,6 +207,17 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
         percent: total > 0 ? Math.round((count / total) * 100) : 0,
         barClass: barClassFn(key)
       }));
+  }
+
+  private statusLabel(status: string): string {
+    const map: Record<string, string> = {
+      ATTENTE: 'En attente',
+      VALIDE_ADMIN_VERIFICATEUR: 'Vérifiée',
+      VALIDE_ADMIN_APPROBATEUR: 'En attente approbation',
+      VALIDE: 'Validée',
+      REJETE: 'Rejetée',
+    };
+    return map[status] ?? status;
   }
 
   private statusBarClass(status: string): string {
@@ -235,6 +261,20 @@ export class AdminVerifDashboardComponent implements OnInit, OnDestroy {
       inconnu: 'Autre',
     };
     return map[partie] ?? partie;
+  }
+
+  private partieBarClass(partie: string): string {
+    const map: Record<string, string> = {
+      agence:     'bar-primary',
+      table:      'bar-info',
+      marche:     'bar-success',
+      operation:  'bar-warning',
+      specialite: 'bar-secondary',
+      produit:    'bar-danger',
+      segment:    'bar-muted',
+      inconnu:    'bar-muted',
+    };
+    return map[partie] ?? 'bar-primary';
   }
 
   private calculateBarPercent(count: number, maxCount: number): number {
