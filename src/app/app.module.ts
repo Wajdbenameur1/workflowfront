@@ -47,6 +47,7 @@ import { NouvelleDemandComponent } from './front/shared/nouvelle-demande/nouvell
 import { MesDemandesComponent } from './front/shared/mes-demandes/mes-demandes.component';
 import { NouvelleDemandePmComponent } from './front/ProfileMetier/nouvelle-demande/nouvelle-demande-pm.component';
 import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-demandes-pm.component';
+import { ChatbotComponent } from './shared/chatbot/chatbot.component';
 
 @NgModule({
   declarations: [
@@ -85,6 +86,7 @@ import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-d
     // Shared
     NouvelleDemandComponent,
     MesDemandesComponent,
+    ChatbotComponent,
     // Pipes
     CountStatusPipe,
   ],
