@@ -15,6 +15,7 @@ export class ChatbotComponent implements OnInit {
   messages: ChatMessage[] = [];
   input = '';
   isOpen = false;
+  isExpanded = false;
   isLoading = false;
   errorMessage = '';
   sessionId = '';
@@ -32,6 +33,10 @@ export class ChatbotComponent implements OnInit {
     }
   }
 
+  toggleExpand(): void {
+    this.isExpanded = !this.isExpanded;
+  }
+
   startConversation(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -40,7 +45,8 @@ export class ChatbotComponent implements OnInit {
       next: (response) => {
         this.sessionId = response.session_id;
         localStorage.setItem('workflow-chat-session', response.session_id);
-        this.messages = [{ sender: 'bot', text: response.reponse }];
+        const botResponse = response.reponse_html ?? response.reponse;
+        this.messages = [{ sender: 'bot', text: botResponse }];
         this.isLoading = false;
       },
       error: () => {
@@ -65,7 +71,8 @@ export class ChatbotComponent implements OnInit {
       next: (response) => {
         this.sessionId = response.session_id;
         localStorage.setItem('workflow-chat-session', response.session_id);
-        this.messages.push({ sender: 'bot', text: response.reponse });
+        const botResponse = response.reponse_html ?? response.reponse;
+        this.messages.push({ sender: 'bot', text: botResponse });
         this.isLoading = false;
       },
       error: () => {

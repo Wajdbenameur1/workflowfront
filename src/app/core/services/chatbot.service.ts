@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 export interface ChatbotResponse {
   session_id: string;
   reponse: string;
+  reponse_html?: string | null;
   table?: string | null;
   matched?: number | null;
 }

@@ -4,15 +4,20 @@
     <span>{{ isOpen ? 'Fermer' : 'Assistant' }}</span>
   </button>
 
-  <div class="chatbot-panel shadow" *ngIf="isOpen">
+  <div class="chatbot-panel shadow" *ngIf="isOpen" [ngClass]="{'chatbot-panel-expanded': isExpanded}">
     <div class="chatbot-header">
       <div>
         <h5 class="mb-0">Assistant référentiel</h5>
         <small>Questions sur les agences, produits, demandes et plus encore</small>
       </div>
-      <button class="btn btn-link text-white p-0" type="button" (click)="toggleChat()" aria-label="Fermer le chat">
-        <i class="bi bi-x-lg"></i>
-      </button>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn btn-link text-white p-0" type="button" (click)="toggleExpand()" [attr.aria-expanded]="isExpanded" aria-label="Agrandir le chat">
+          <i class="bi" [ngClass]="isExpanded ? 'bi-fullscreen-exit' : 'bi-fullscreen'"></i>
+        </button>
+        <button class="btn btn-link text-white p-0" type="button" (click)="toggleChat()" aria-label="Fermer le chat">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
     </div>
 
     <div class="chatbot-body">
@@ -21,9 +26,7 @@
       </div>
 
       <div *ngFor="let message of messages" class="message" [ngClass]="message.sender === 'user' ? 'message-user' : 'message-bot'">
-        <div class="bubble">
-          {{ message.text }}
-        </div>
+        <div class="bubble" [innerHTML]="message.text"></div>
       </div>
 
       <div *ngIf="isLoading" class="message message-bot">
