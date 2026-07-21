@@ -12,55 +12,100 @@
       <i class="bi bi-shield-lock" aria-hidden="true"></i>
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" [class.was-validated]="submitted" novalidate>
+    <!-- Auto-login loading state -->
+    <div *ngIf="tryingAutoLogin" class="text-center">
+      <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="text-muted">Tentative de connexion automatique avec votre session Windows...</p>
+    </div>
+
+    <!-- Login form (show when not trying auto-login) -->
+    <div *ngIf="!tryingAutoLogin">
+      <!-- Login method toggle -->
       <div class="mb-4">
         <p class="eyebrow mb-1">Accès sécurisé</p>
         <h1 class="h4 mb-1">Connexion</h1>
-        <p class="text-muted mb-0">Connectez-vous à votre espace de travail.</p>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="loginEmail">Adresse e-mail</label>
-        <input
-          class="form-control"
-          id="loginEmail"
-          type="email"
-          formControlName="email"
-          placeholder="vous@attijaribank.ma"
-          required
-          [class.is-invalid]="submitted && loginForm.get('email')?.invalid">
-        <div class="invalid-feedback">Veuillez saisir une adresse e-mail valide.</div>
-      </div>
-
-      <div class="mb-3">
-        <div class="d-flex justify-content-between">
-          <label class="form-label" for="loginPassword">Mot de passe</label>
-          <a class="small fw-semibold" style="color: var(--atj-red)" routerLink="/forgot-password">Oublié ?</a>
+        <p class="text-muted mb-0">Choisissez votre méthode de connexion.</p>
+        <div class="btn-group w-100 mt-3" role="group">
+          <button type="button" class="btn" [class.btn-primary]="loginMethod === 'session'" [class.btn-outline-secondary]="loginMethod !== 'session'" (click)="loginMethod = 'session'">Session Windows</button>
+          <button type="button" class="btn" [class.btn-primary]="loginMethod === 'password'" [class.btn-outline-secondary]="loginMethod !== 'password'" (click)="loginMethod = 'password'">Mot de passe</button>
         </div>
-        <input
-          class="form-control"
-          id="loginPassword"
-          type="password"
-          minlength="6"
-          formControlName="password"
-          placeholder="••••••••"
-          required
-          [class.is-invalid]="submitted && loginForm.get('password')?.invalid">
-        <div class="invalid-feedback">Le mot de passe doit comporter au moins 6 caractères.</div>
       </div>
 
-      <div class="form-check mb-4">
-        <input class="form-check-input" type="checkbox" id="rememberMe" formControlName="rememberMe">
-        <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
-      </div>
+      <!-- Session login form -->
+      <form *ngIf="loginMethod === 'session'" [formGroup]="sessionForm" (ngSubmit)="onSessionLogin()" [class.was-validated]="submitted" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="sessionUsername">Nom d'utilisateur Windows</label>
+          <input
+            class="form-control"
+            id="sessionUsername"
+            type="text"
+            formControlName="username"
+            placeholder="ex : jdoe"
+            required
+            [class.is-invalid]="submitted && sessionForm.get('username')?.invalid">
+          <div class="invalid-feedback">Veuillez saisir votre nom d'utilisateur.</div>
+        </div>
 
-      <div class="alert alert-danger py-2" *ngIf="loginError">{{ loginError }}</div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="rememberMeSession" formControlName="rememberMe">
+          <label class="form-check-label" for="rememberMeSession">Se souvenir de moi</label>
+        </div>
 
-      <button class="btn btn-primary w-100" type="submit" [disabled]="isLoading">
-        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-        {{ isLoading ? 'Connexion en cours…' : 'Se connecter' }}
-      </button>
-    </form>
+        <div class="alert alert-danger py-2" *ngIf="loginError">{{ loginError }}</div>
+
+        <button class="btn btn-primary w-100" type="submit" [disabled]="isLoading">
+          <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+          {{ isLoading ? 'Connexion en cours…' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <!-- Password login form -->
+      <form *ngIf="loginMethod === 'password'" [formGroup]="passwordForm" (ngSubmit)="onPasswordLogin()" [class.was-validated]="submitted" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="loginEmail">Adresse e-mail</label>
+          <input
+            class="form-control"
+            id="loginEmail"
+            type="email"
+            formControlName="email"
+            placeholder="vous@attijaribank.com.tn"
+            required
+            [class.is-invalid]="submitted && passwordForm.get('email')?.invalid">
+          <div class="invalid-feedback">Veuillez saisir une adresse e-mail valide.</div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between">
+            <label class="form-label" for="loginPassword">Mot de passe</label>
+            <a class="small fw-semibold" style="color: var(--atj-red)" routerLink="/forgot-password">Oublié ?</a>
+          </div>
+          <input
+            class="form-control"
+            id="loginPassword"
+            type="password"
+            minlength="6"
+            formControlName="password"
+            placeholder="••••••••"
+            required
+            [class.is-invalid]="submitted && passwordForm.get('password')?.invalid">
+          <div class="invalid-feedback">Le mot de passe doit comporter au moins 6 caractères.</div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="rememberMePassword" formControlName="rememberMe">
+          <label class="form-check-label" for="rememberMePassword">Se souvenir de moi</label>
+        </div>
+
+        <div class="alert alert-danger py-2" *ngIf="loginError">{{ loginError }}</div>
+
+        <button class="btn btn-primary w-100" type="submit" [disabled]="isLoading">
+          <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+          {{ isLoading ? 'Connexion en cours…' : 'Se connecter' }}
+        </button>
+      </form>
+    </div>
 
     <div class="auth-footer">Nouveau ? <a routerLink="/register">Créer un compte</a></div>
   </section>

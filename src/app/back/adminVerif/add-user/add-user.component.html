@@ -133,6 +133,15 @@
                   <div class="invalid-feedback">Le nom est requis.</div>
                 </div>
 
+                <!-- Username (Windows session) -->
+                <div class="col-12">
+                  <label class="form-label" for="username">Nom d'utilisateur Windows <span class="text-danger">*</span></label>
+                  <input class="form-control" id="username" type="text"
+                    formControlName="username" placeholder="ex : jdoe"
+                    [class.is-invalid]="submitted && f['username'].invalid">
+                  <div class="invalid-feedback">Le nom d'utilisateur est requis.</div>
+                </div>
+
                 <!-- Poste -->
                 <div class="col-12">
                   <label class="form-label" for="post">Poste <span class="text-danger">*</span></label>

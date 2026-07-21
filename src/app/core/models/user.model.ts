@@ -10,6 +10,7 @@ export interface User {
   prenom: string;
   post: string;
   email: string;
+  username?: string;
   role: RoleType;
   profilsMetierIds: number[];
 }
@@ -19,7 +20,8 @@ export interface CreateUserRequest {
   prenom: string;
   post: string;
   email: string;
-  password: string;
+  password?: string;
+  username?: string;
   role: RoleType;
   profilsMetierIds: number[];
 }

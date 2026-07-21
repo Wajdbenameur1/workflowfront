@@ -33,7 +33,8 @@ export class AddUserComponent implements OnInit {
     nom:      ['', Validators.required],
     post:     ['', Validators.required],
     email:    ['', [Validators.required, Validators.email]],
-    password: [{ value: '', disabled: true }, Validators.required],
+    username: ['', Validators.required],
+    password: [{ value: '', disabled: true }],
     role:     ['', Validators.required],
   });
 
@@ -105,7 +106,8 @@ export class AddUserComponent implements OnInit {
       nom:             this.form.value.nom,
       post:            this.form.value.post,
       email:           this.form.value.email,
-      password:        this.generatedPassword || this.form.getRawValue().password,
+      username:        this.form.value.username,
+      password:        this.generatedPassword || this.form.getRawValue().password || undefined,
       role:            this.form.value.role as RoleType,
       profilsMetierIds: Array.from(this.selectedPmIds),
     };

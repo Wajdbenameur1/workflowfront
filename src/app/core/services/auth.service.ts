@@ -21,6 +21,13 @@ export class AuthService {
     );
   }
 
+  loginWithUsername(username?: string): Observable<LoginResponse> {
+    const options = username ? { params: { username }, withCredentials: true } : { withCredentials: true };
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login-username`, null, options).pipe(
+      tap(user => sessionStorage.setItem(SESSION_KEY, JSON.stringify(user)))
+    );
+  }
+
   forgotPassword(email: string): Observable<{ message: string; temporaryPassword: string }> {
     return this.http.post<{ message: string; temporaryPassword: string }>(
       `${this.apiUrl}/forgot-password`,
