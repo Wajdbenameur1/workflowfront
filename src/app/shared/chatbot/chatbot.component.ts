@@ -51,7 +51,7 @@ export class ChatbotComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage = 'Le chatbot est indisponible pour le moment. Vérifiez que l’API FastAPI tourne sur le port 8000.';
+        this.errorMessage = 'Le chatbot est indisponible pour le moment. Vérifiez que le service chatbot FastAPI est démarré.';
       }
     });
   }
@@ -79,7 +79,7 @@ export class ChatbotComponent implements OnInit {
         this.isLoading = false;
         this.messages.push({
           sender: 'bot',
-          text: 'Je n’ai pas pu répondre pour le moment. Vérifiez que le service FastAPI est démarré.'
+          text: 'Je ne peux pas répondre pour le moment. Vérifiez que le service chatbot FastAPI est bien démarré.'
         });
       }
     });

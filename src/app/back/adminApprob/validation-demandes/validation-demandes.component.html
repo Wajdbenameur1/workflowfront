@@ -75,13 +75,13 @@
           <div class="col-6 col-md-4">
             <div class="metric-card metric-primary">
               <div class="metric-top"><span class="metric-label">À approuver</span><span class="metric-icon"><i class="bi bi-clipboard2-check"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_APPROBATEUR' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
             <div class="metric-card metric-success">
               <div class="metric-top"><span class="metric-label">Approuvées</span><span class="metric-icon"><i class="bi bi-check-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:['VALIDE_ADMIN_APPROBATEUR', 'VALIDE'] }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
@@ -157,7 +157,7 @@
                     <span class="badge" [ngClass]="statusClass(d.status)">{{ statusLabel(d.status) }}</span>
                   </td>
                   <td class="text-end pe-3" (click)="$event.stopPropagation()">
-                    <ng-container *ngIf="d.status === 'VALIDE_ADMIN_APPROBATEUR'">
+                    <ng-container *ngIf="d.status === 'VALIDE_ADMIN_VERIFICATEUR'">
                       <button class="btn btn-sm btn-success me-1"
                         [disabled]="processingId === d.id" (click)="valider(d.id)">
                         <span *ngIf="processingId === d.id" class="spinner-border spinner-border-sm me-1"></span>
@@ -222,7 +222,7 @@
           </tbody>
         </table>
       </div>
-      <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="selectedDetail.status === 'VALIDE_ADMIN_APPROBATEUR'">
+      <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="selectedDetail.status === 'VALIDE_ADMIN_VERIFICATEUR'">
         <button class="btn btn-outline-secondary btn-sm" (click)="closeDetail()">Fermer</button>
         <button class="btn btn-outline-danger btn-sm" (click)="rejeter(selectedDetail.id); closeDetail()">
           <i class="bi bi-x-lg me-1"></i>Rejeter

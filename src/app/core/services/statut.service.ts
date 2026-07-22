@@ -7,9 +7,10 @@ export class StatutService {
   label(status: string, role: RoleType | null): string {
     const map: Record<string, string> = {
       ATTENTE:                    'En attente',
-      VALIDE_ADMIN_VERIFICATEUR:  'Validé par Validateur Structure',
-      VALIDE_ADMIN_APPROBATEUR:   'Vérifié par Admin Vérificateur',
-      VALIDE:                     'Approuvé par Admin Approbateur',
+      VALIDE_VERIFICATEUR_STRUCTURE: 'Validé par Validateur Structure',
+      VALIDE_ADMIN_VERIFICATEUR:  'Vérifié par Admin Vérificateur',
+      VALIDE_ADMIN_APPROBATEUR:   'Approuvé par Admin Approbateur',
+      VALIDE:                     'Approuvé (ancien statut)',
       REJETE:                     'Rejeté',
     };
     return map[status] ?? status;
@@ -18,8 +19,9 @@ export class StatutService {
   badgeClass(status: string, role: RoleType | null): string {
     const map: Record<string, string> = {
       ATTENTE:                    'text-bg-warning',
-      VALIDE_ADMIN_VERIFICATEUR:  'text-bg-info',
-      VALIDE_ADMIN_APPROBATEUR:   'text-bg-primary',
+      VALIDE_VERIFICATEUR_STRUCTURE: 'text-bg-info',
+      VALIDE_ADMIN_VERIFICATEUR:  'text-bg-primary',
+      VALIDE_ADMIN_APPROBATEUR:   'text-bg-success',
       VALIDE:                     'text-bg-success',
       REJETE:                     'text-bg-danger',
     };

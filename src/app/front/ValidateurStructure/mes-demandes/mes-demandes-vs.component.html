@@ -99,7 +99,7 @@
               <div class="col-6 col-md-4">
                 <div class="metric-card metric-primary">
                   <div class="metric-top"><span class="metric-label">Validées par VS</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
-                  <div class="metric-value">{{ validatedByMe | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
+                  <div class="metric-value">{{ validatedByMe | countStatus:['VALIDE_VERIFICATEUR_STRUCTURE','VALIDE_ADMIN_VERIFICATEUR','VALIDE_ADMIN_APPROBATEUR','VALIDE'] }}</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
@@ -121,7 +121,7 @@
               <div class="col-6 col-md-4">
                 <div class="metric-card metric-primary">
                   <div class="metric-top"><span class="metric-label">Validées par VS</span><span class="metric-icon"><i class="bi bi-patch-check"></i></span></div>
-                  <div class="metric-value">{{ createdByMe | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
+                  <div class="metric-value">{{ createdByMe | countStatus:['VALIDE_VERIFICATEUR_STRUCTURE','VALIDE_ADMIN_VERIFICATEUR','VALIDE_ADMIN_APPROBATEUR','VALIDE'] }}</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
@@ -147,10 +147,14 @@
               </div>
             </div>
             <div class="col-12 col-md-4">
-              <select class="form-select" [(ngModel)]="filterStatus">
+              <select class="form-select" [ngModel]="filterStatus" (change)="onFilterChange($event)">
                 <option value="">Tous les statuts</option>
                 <option value="ATTENTE">En attente</option>
-                <option value="VALIDE_ADMIN_VERIFICATEUR">Validé par Validateur Structure</option>
+                <option value="VALIDE_VERIFICATEUR_STRUCTURE">Validé par Validateur Structure</option>
+                <option value="VALIDE_ADMIN_VERIFICATEUR">Vérifié par Admin Vérificateur</option>
+                <option value="VALIDE_ADMIN_APPROBATEUR">Approuvé par Admin Approbateur</option>
+                <option value="VALIDE">Approuvé (ancien)</option>
+                <option value="validated_by_both">Validé par Admin Vérificateur ET Admin Approbateur</option>
                 <option value="REJETE">Rejeté</option>
               </select>
             </div>

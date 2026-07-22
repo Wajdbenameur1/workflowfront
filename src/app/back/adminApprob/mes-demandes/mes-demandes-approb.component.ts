@@ -23,7 +23,7 @@ export class MesDemandesApprobComponent implements OnInit {
 
   demandes:       DemandeDto[] = [];
   searchTerm      = '';
-  filterStatus    = '';
+  filterStatus: string | string[] = '';
   selectedDetail: any | null = null;
   isLoadingDetail = false;
 
@@ -41,7 +41,10 @@ export class MesDemandesApprobComponent implements OnInit {
     return this.demandes.filter(d => {
       const matchSearch = !this.searchTerm ||
         `#D-${d.id} ${d.type} ${d.partie} ${d.status}`.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchStatus = !this.filterStatus || d.status === this.filterStatus;
+      const matchStatus = !this.filterStatus || 
+        (Array.isArray(this.filterStatus) 
+          ? this.filterStatus.includes(d.status) 
+          : d.status === this.filterStatus);
       return matchSearch && matchStatus;
     });
   }
@@ -92,6 +95,16 @@ export class MesDemandesApprobComponent implements OnInit {
 
   toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }
   closeSidebar()  { this.sidebarOpen = false; }
+  onFilterChange(event: Event): void {
+    const selectElement = event.target as HTMLSelectElement;
+    const value = selectElement.value;
+    if (value === 'validated_by_both') {
+      this.filterStatus = ['VALIDE_ADMIN_VERIFICATEUR', 'VALIDE_ADMIN_APPROBATEUR', 'VALIDE'];
+    } else {
+      this.filterStatus = value;
+    }
+  }
+
   toggleTheme()   {
     this.isDarkTheme = !this.isDarkTheme;
     document.documentElement.setAttribute('data-theme', this.isDarkTheme ? 'dark' : 'light');

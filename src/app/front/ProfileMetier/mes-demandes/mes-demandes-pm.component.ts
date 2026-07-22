@@ -23,7 +23,7 @@ export class MesDemandesPmComponent implements OnInit {
 
   demandes:       DemandeDto[] = [];
   searchTerm      = '';
-  filterStatus    = '';
+  filterStatus: string | string[] = '';
   selectedDetail: any | null = null;
   isLoadingDetail = false;
 
@@ -42,7 +42,10 @@ export class MesDemandesPmComponent implements OnInit {
     return this.demandes.filter(d => {
       const matchSearch = !this.searchTerm ||
         `#D-${d.id} ${d.type} ${d.partie} ${d.status}`.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchStatus = !this.filterStatus || d.status === this.filterStatus;
+      const matchStatus = !this.filterStatus || 
+        (Array.isArray(this.filterStatus) 
+          ? this.filterStatus.includes(d.status) 
+          : d.status === this.filterStatus);
       return matchSearch && matchStatus;
     });
   }
@@ -86,6 +89,16 @@ export class MesDemandesPmComponent implements OnInit {
   partieLabel(p: string): string {
     return ({agence:'Agence',table:'Table',marche:'Marché',operation:'Opération',specialite:'Spécialité',produit:'Produit',segment:'Segment'} as Record<string,string>)[p]??p;
   }
+  onFilterChange(event: Event): void {
+    const selectElement = event.target as HTMLSelectElement;
+    const value = selectElement.value;
+    if (value === 'validated_by_both') {
+      this.filterStatus = ['VALIDE_ADMIN_VERIFICATEUR', 'VALIDE_ADMIN_APPROBATEUR', 'VALIDE'];
+    } else {
+      this.filterStatus = value;
+    }
+  }
+
   toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }
   closeSidebar()  { this.sidebarOpen = false; }
   toggleTheme()   { this.isDarkTheme = !this.isDarkTheme; document.documentElement.setAttribute('data-theme', this.isDarkTheme?'dark':'light'); }
