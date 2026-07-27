@@ -214,6 +214,7 @@ export class NouvelleDemandComponent {
 
   loadReferentiel(): void {
     this.isLoadingRef = true;
+    this.errorMsg = '';
     this.demSvc.getReferentiel(this.selectedPartie!).subscribe({
       next:  (items) => { this.referentielItems = items; this.isLoadingRef = false; },
       error: ()      => { this.isLoadingRef = false; this.errorMsg = 'Erreur chargement liste.'; }
