@@ -1,0 +1,481 @@
+<div class="admin-shell">
+  <!-- Sidebar Backdrop -->
+  <div class="sidebar-backdrop" [class.show]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar Nav -->
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <a class="brand-mark" routerLink="/adminApprob/dashboard">
+        <div class="brand-logo-wrap"><img src="images/png/logoAttijari.png" alt="Attijari Bank" class="brand-logo-full"></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Admin Approbateur</span>
+      <a class="nav-link" routerLink="/adminApprob/dashboard" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
+      </a>
+      <a class="nav-link" routerLink="/adminApprob/validation-demandes" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-clipboard2-check"></i></span><span class="nav-text">Approuver les demandes</span>
+      </a>
+      <a class="nav-link" routerLink="/adminApprob/mes-demandes" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-list-check"></i></span><span class="nav-text">Mes demandes</span>
+      </a>
+      <a class="nav-link active" routerLink="/adminApprob/anomalies" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-shield-exclamation"></i></span><span class="nav-text">Détection d'anomalies</span>
+      </a>
+      <a class="nav-link" routerLink="/adminApprob/calendrier" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-calendar3"></i></span><span class="nav-text">Calendrier RDV</span>
+      </a>
+      <a class="nav-link" routerLink="/adminApprob/stats-anomalies" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span><span class="nav-text">Statistiques</span>
+      </a>
+      <a class="nav-link" routerLink="/adminApprob/users" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Utilisateurs</span>
+      </a>
+      <span class="nav-section-label">Compte</span>
+      <a class="nav-link" routerLink="/adminApprob/profile" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-person-badge"></i></span><span class="nav-text">Mon profil</span>
+      </a>
+    </nav>
+    <div class="sidebar-user">
+      <img class="avatar-img avatar-md sidebar-user-avatar" src="images/avatar/avatar.jpg" alt="Admin">
+      <strong>{{ user?.prenom }} {{ user?.nom }}</strong>
+      <small>Admin Approbateur</small>
+    </div>
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <span class="sidebar-footer-text">Système IA Opérationnel</span>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="admin-main">
+    <!-- Navbar Header -->
+    <nav class="navbar admin-navbar navbar-expand bg-white">
+      <div class="container-fluid px-3 px-lg-4">
+        <button class="sidebar-toggle me-2" (click)="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="navbar-title d-none d-md-block">
+          <span class="badge bg-warning text-dark me-2"><i class="bi bi-robot me-1"></i>IA & Règles Métier</span>
+          <strong>Détection des Anomalies Clients</strong>
+        </div>
+        <div class="navbar-actions ms-auto">
+          <button class="btn btn-outline-primary btn-sm me-2" (click)="showRdvDrawer = !showRdvDrawer">
+            <i class="bi bi-calendar-event me-1"></i>Rendez-vous ({{ scheduledRendezVous.length }})
+          </button>
+          <button class="icon-button" (click)="toggleTheme()" title="Changer de thème">
+            <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
+          </button>
+          <div class="dropdown">
+            <button class="profile-button dropdown-toggle" data-bs-toggle="dropdown">
+              <img class="avatar-img avatar-sm" src="images/avatar/avatar.jpg" alt="Admin">
+              <span class="profile-name d-none d-sm-inline">{{ user?.prenom }} {{ user?.nom }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" routerLink="/adminApprob/profile"><i class="bi bi-person me-2"></i>Mon profil</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" (click)="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Body View -->
+    <main class="dashboard-content">
+      <div class="container-fluid px-3 px-lg-4 py-4">
+
+        <!-- Banner Alerts -->
+        <div *ngIf="successMsg" class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="bi bi-check-circle-fill me-2"></i>{{ successMsg }}
+          <button type="button" class="btn-close" (click)="successMsg = ''"></button>
+        </div>
+        <div *ngIf="errorMsg" class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMsg }}
+          <button type="button" class="btn-close" (click)="errorMsg = ''"></button>
+        </div>
+
+        <!-- Header Heading -->
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <span class="page-icon anomaly-icon-badge"><i class="bi bi-shield-exclamation"></i></span>
+            <div>
+              <p class="eyebrow mb-1">Admin Approbateur · Contrôle de Qualité Donnees</p>
+              <h1 class="h3 mb-1">Anomalies Clients Détectées</h1>
+              <p class="text-muted mb-0">Analyse automatique via <strong>Règles Métier</strong> et modèle <strong>Machine Learning (Isolation Forest)</strong>.</p>
+            </div>
+          </div>
+          <div class="heading-actions flex-wrap gap-2">
+          </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <section class="row g-3 mt-1">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="metric-card metric-total">
+              <div class="metric-top">
+                <span class="metric-label">Total Clients Analysés</span>
+                <span class="metric-icon"><i class="bi bi-people"></i></span>
+              </div>
+              <div class="metric-value">{{ analysisData?.nb_clients || clients.length }}</div>
+              <div class="metric-meta"><span>Vérification de profil active</span></div>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="metric-card metric-danger">
+              <div class="metric-top">
+                <span class="metric-label">Clients avec Anomalies</span>
+                <span class="metric-icon"><i class="bi bi-exclamation-octagon"></i></span>
+              </div>
+              <div class="metric-value">{{ analysisData?.nb_clients_avec_anomalie || clients.length }}</div>
+              <div class="metric-meta"><span>Dossiers nécessitant révision</span></div>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="metric-card metric-warning">
+              <div class="metric-top">
+                <span class="metric-label">Total Anomalies Isolées</span>
+                <span class="metric-icon"><i class="bi bi-bug"></i></span>
+              </div>
+              <div class="metric-value">{{ analysisData?.nb_anomalies_total || 0 }}</div>
+              <div class="metric-meta"><span>Regles + Isolation Forest</span></div>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="metric-card metric-success">
+              <div class="metric-top">
+                <span class="metric-label">Rendez-vous Programmés</span>
+                <span class="metric-icon"><i class="bi bi-calendar-check"></i></span>
+              </div>
+              <div class="metric-value">{{ scheduledRendezVous.length }}</div>
+              <div class="metric-meta"><span>Prises de contact en cours</span></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Filters & Toolbar -->
+        <section class="panel modern-panel mt-4 p-3">
+          <div class="row g-3 align-items-center">
+            <!-- Search bar -->
+            <div class="col-12 col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" placeholder="Rechercher par Nom, CIN, Email, Téléphone..."
+                       [(ngModel)]="searchTerm" (input)="applyFilters()">
+              </div>
+            </div>
+
+            <!-- Severity filter -->
+            <div class="col-12 col-sm-6 col-md-3">
+              <select class="form-select" [(ngModel)]="filterSeverity" (change)="applyFilters()">
+                <option value="ALL">Toutes les severités</option>
+                <option value="HIGH">Severité Élevée (≥ 3 anomalies)</option>
+                <option value="MEDIUM">Severité Moyenne (2 anomalies)</option>
+                <option value="LOW">Severité Faible (1 anomalie)</option>
+              </select>
+            </div>
+
+            <!-- Favorites Filter Checkbox -->
+            <div class="col-12 col-sm-6 col-md-4 d-flex align-items-center justify-content-md-end">
+              <div class="form-check form-switch me-3">
+                <input class="form-check-input" type="checkbox" id="favCheck"
+                       [(ngModel)]="showFavoritesOnly" (change)="applyFilters()">
+                <label class="form-check-label fw-bold text-secondary" for="favCheck">
+                  <i class="bi bi-star-fill text-warning me-1"></i>Favoris uniquement ({{ favoriteClientIds.size }})
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div *ngIf="loading || uploading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+          <p class="mt-3 text-muted">Analyse des données clients et détection d'anomalies en cours...</p>
+        </div>
+
+        <!-- Client Anomalies List -->
+        <section *ngIf="!loading && !uploading" class="mt-4">
+          <div *ngIf="filteredClients.length === 0" class="text-center py-5 bg-white rounded shadow-sm">
+            <i class="bi bi-people d-block text-muted mb-2" style="font-size: 3.5rem;"></i>
+            <h5 *ngIf="activeSource === 'DB' && clients.length === 0" class="fw-bold text-dark">
+              Aucun client n'existe dans la base de données.
+            </h5>
+            <h5 *ngIf="activeSource !== 'DB' || clients.length > 0" class="fw-bold text-dark">
+              Aucun client ne correspond à vos critères de recherche.
+            </h5>
+            <p class="text-muted mb-0">
+              {{ activeSource === 'DB' && clients.length === 0 ? "Ajoutez des clients dans la base de données ou importez un fichier Excel (.xlsx) pour lancer l'analyse." : "Modifiez les filtres de recherche ou réinitialisez les favoris." }}
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-12 col-xl-6" *ngFor="let client of filteredClients">
+              <div class="card client-anomaly-card h-100 shadow-sm" [class.border-warning]="client.isFavorite">
+                
+                <!-- Card Header -->
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                  <div class="d-flex align-items-center">
+                    <div class="client-avatar me-3">
+                      <span>{{ client.Nom?.substring(0,1) }}{{ client.prenom?.substring(0,1) }}</span>
+                    </div>
+                    <div>
+                      <h5 class="mb-0 fw-bold text-dark">
+                        {{ client.Nom }} {{ client.prenom }}
+                        <span class="badge rounded-pill ms-2" [ngClass]="getBadgeClass(client.nb_anomalies)">
+                          {{ client.nb_anomalies }} anomalie(s)
+                        </span>
+                        <span *ngIf="hasRendezVous(client.ID)" class="badge bg-success ms-1">
+                          <i class="bi bi-calendar-check me-1"></i>RDV Programmé
+                        </span>
+                      </h5>
+                      <small class="text-muted">Client ID: #{{ client.ID }} · CIN: {{ client.CIN || 'N/A' }}</small>
+                    </div>
+                  </div>
+
+                  <!-- FAVORITE BUTTON -->
+                  <button class="btn btn-icon-fav" (click)="toggleFavorite(client, $event)"
+                          [title]="client.isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+                    <i class="bi" [class.bi-star-fill]="client.isFavorite" [class.bi-star]="!client.isFavorite"
+                       [class.text-warning]="client.isFavorite"></i>
+                  </button>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body">
+                  <!-- Contact info pills -->
+                  <div class="client-contact-bar mb-3">
+                    <span class="contact-pill" title="Adresse Email">
+                      <i class="bi bi-envelope me-1 text-primary"></i>{{ client.Email || 'Non renseigné' }}
+                    </span>
+                    <span class="contact-pill" title="Téléphone">
+                      <i class="bi bi-telephone me-1 text-success"></i>{{ client.telephone || 'Non renseigné' }}
+                    </span>
+                    <span class="contact-pill" title="Adresse">
+                      <i class="bi bi-geo-alt me-1 text-danger"></i>{{ client.Adresse || 'N/A' }}
+                    </span>
+                  </div>
+
+                  <!-- Anomalies Detailed List -->
+                  <div class="anomalies-box">
+                    <h6 class="text-secondary small fw-bold mb-2">DÉTAIL DES ANOMALIES DÉTECTÉES :</h6>
+                    <ul class="list-group list-group-flush">
+                      <li class="list-group-item bg-transparent px-0 py-2 border-bottom-dashed"
+                          *ngFor="let ano of client.anomalies_detail">
+                        <div class="d-flex justify-content-between align-items-start">
+                          <div>
+                            <span class="badge bg-light text-dark border me-2">{{ ano.Colonne }}</span>
+                            <span class="anomaly-reason">{{ ano.Raison }}</span>
+                          </div>
+                          <span class="badge bg-warning-subtle text-warning-emphasis ms-2" *ngIf="ano.Valeur !== '-'">
+                            Valeur: {{ ano.Valeur }}
+                          </span>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Card Footer with Mandatory 3 Action Buttons -->
+                <div class="card-footer bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                  
+                  <!-- BUTTON 1: PRENDRE UN RENDEZ VOUS -->
+                  <button class="btn btn-outline-primary btn-action flex-fill" (click)="openRendezVousModal(client, $event)">
+                    <i class="bi bi-calendar-plus me-1"></i>Prendre rendez-vous
+                  </button>
+
+                  <!-- BUTTON 2: AJOUTER AU FAVORIS -->
+                  <button class="btn btn-outline-warning btn-action flex-fill" (click)="toggleFavorite(client, $event)">
+                    <i class="bi" [class.bi-star-fill]="client.isFavorite" [class.bi-star]="!client.isFavorite" me-1></i>
+                    {{ client.isFavorite ? 'En favoris' : 'Ajouter favoris' }}
+                  </button>
+
+                  <!-- BUTTON 3: CONTACTER CE CLIENT -->
+                  <button class="btn btn-primary btn-action flex-fill" (click)="openContactModal(client, $event)">
+                    <i class="bi bi-chat-dots me-1"></i>Contacter client
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL 1: PRENDRE UN RENDEZ-VOUS           -->
+<!-- ========================================== -->
+<div class="modal fade show d-block backdrop-dark" *ngIf="showRendezVousModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-calendar-event me-2"></i>Programmer un Rendez-vous Client
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeRendezVousModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="client-summary-box mb-3 p-3 bg-light rounded">
+          <h6 class="mb-1 font-weight-bold">{{ selectedClientForRdv?.Nom }} {{ selectedClientForRdv?.prenom }}</h6>
+          <p class="small text-muted mb-0">CIN: {{ selectedClientForRdv?.CIN }} · Tél: {{ selectedClientForRdv?.telephone }}</p>
+        </div>
+
+        <form (ngSubmit)="submitRendezVous()">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label font-weight-bold">Date du rendez-vous *</label>
+              <input type="date" class="form-control" [(ngModel)]="rdvForm.date" name="date" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label font-weight-bold">Heure *</label>
+              <input type="time" class="form-control" [(ngModel)]="rdvForm.heure" name="heure" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label font-weight-bold">Type de rendez-vous *</label>
+              <select class="form-select" [(ngModel)]="rdvForm.type" name="type">
+                <option value="EN_AGENCE">🏢 En Agence Attijari</option>
+                <option value="TELEPHONIQUE">📞 Entretien Téléphonique</option>
+                <option value="VISIO">💻 Visioconférence</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label font-weight-bold">Motif du rendez-vous *</label>
+              <select class="form-select" [(ngModel)]="rdvForm.motif" name="motif">
+                <option value="Régularisation anomalies dossier">Régularisation des anomalies du dossier client</option>
+                <option value="Vérification CIN / Pièce d'identité">Vérification de la pièce d'identité (CIN)</option>
+                <option value="Confirmation coordonnées contact">Confirmation des coordonnées (Email / Tél)</option>
+                <option value="Entretien de conformité">Entretien de conformité et de profilage</option>
+                <option value="Autre">Autre motif</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label font-weight-bold">Notes / Instructions</label>
+              <textarea class="form-control" rows="3" [(ngModel)]="rdvForm.notes" name="notes"
+                        placeholder="Précisez les documents exigés pour le rendez-vous..."></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer px-0 pb-0 pt-3 mt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeRendezVousModal()">Annuler</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Confirmer le Rendez-vous
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL 2: CONTACTER LE CLIENT (MAIL/TEL)    -->
+<!-- ========================================== -->
+<div class="modal fade show d-block backdrop-dark" *ngIf="showContactModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-headset me-2"></i>Contacter {{ selectedClientForContact?.Nom }} {{ selectedClientForContact?.prenom }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeContactModal()"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Contact Method Selector Tabs -->
+        <ul class="nav nav-pills nav-fill mb-3">
+          <li class="nav-item">
+            <button class="nav-link" [class.active]="contactTab === 'mail'" (click)="contactTab = 'mail'">
+              <i class="bi bi-envelope-at me-1"></i>Envoyer un E-mail
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" [class.active]="contactTab === 'phone'" (click)="contactTab = 'phone'">
+              <i class="bi bi-telephone-outbound me-1"></i>Appeler le Client
+            </button>
+          </li>
+        </ul>
+
+        <!-- TAB EMAIL -->
+        <div *ngIf="contactTab === 'mail'">
+          <div class="mb-3">
+            <label class="form-label font-weight-bold">Adresse Email du Client</label>
+            <input type="text" class="form-control" [value]="selectedClientForContact?.Email || 'Email non renseigné'" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label font-weight-bold">Sujet du Message</label>
+            <input type="text" class="form-control" [(ngModel)]="mailForm.sujet">
+          </div>
+          <div class="mb-3">
+            <label class="form-label font-weight-bold">Corps de l'E-mail</label>
+            <textarea class="form-control" rows="6" [(ngModel)]="mailForm.message"></textarea>
+          </div>
+          <div class="modal-footer px-0 pb-0 pt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeContactModal()">Fermer</button>
+            <button type="button" class="btn btn-primary" (click)="sendEmail()" [disabled]="!selectedClientForContact?.Email">
+              <i class="bi bi-send me-1"></i>Envoyer Email
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB PHONE -->
+        <div *ngIf="contactTab === 'phone'" class="text-center py-4">
+          <div class="phone-call-avatar mb-3">
+            <i class="bi bi-telephone-fill display-4 text-success"></i>
+          </div>
+          <h4>{{ selectedClientForContact?.Nom }} {{ selectedClientForContact?.prenom }}</h4>
+          <h3 class="text-success font-weight-bold my-3">
+            {{ selectedClientForContact?.telephone || 'Aucun téléphone disponible' }}
+          </h3>
+          <p class="text-muted small">Cliquez ci-dessous pour passer directement l'appel ou composer le numéro.</p>
+          <div class="d-flex justify-content-center gap-2 mt-4">
+            <button class="btn btn-success btn-lg px-4" (click)="callPhone()" [disabled]="!selectedClientForContact?.telephone">
+              <i class="bi bi-telephone-outbound me-2"></i>Lancer l'appel
+            </button>
+            <button class="btn btn-outline-secondary btn-lg" (click)="closeContactModal()">Fermer</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- DRAWER: HISTORIQUE DES RENDEZ-VOUS          -->
+<!-- ========================================== -->
+<div class="rdv-drawer shadow-lg" [class.open]="showRdvDrawer">
+  <div class="drawer-header bg-primary text-white p-3 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Rendez-vous Programmés</h5>
+    <button class="btn-close btn-close-white" (click)="showRdvDrawer = false"></button>
+  </div>
+  <div class="drawer-body p-3">
+    <div *ngIf="scheduledRendezVous.length === 0" class="text-center py-5 text-muted">
+      <i class="bi bi-calendar-x display-4 d-block mb-2 opacity-50"></i>
+      <p>Aucun rendez-vous planifié pour le moment.</p>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-start border-4 border-primary" *ngFor="let rdv of scheduledRendezVous">
+      <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <h6 class="fw-bold mb-1">{{ rdv.clientNom }} {{ rdv.clientPrenom }}</h6>
+          <span class="badge bg-primary">{{ rdv.typeRendezVous }}</span>
+        </div>
+        <p class="small text-muted mb-2">
+          <i class="bi bi-calendar me-1"></i>{{ rdv.dateRendezVous }} à {{ rdv.heureRendezVous }}
+        </p>
+        <div class="small bg-light p-2 rounded mb-2">
+          <strong>Motif:</strong> {{ rdv.motif }}
+        </div>
+        <small class="text-muted d-block" *ngIf="rdv.notes"><em>Note: {{ rdv.notes }}</em></small>
+      </div>
+    </div>
+  </div>
+</div>
