@@ -11,7 +11,7 @@ export class LoginComponent implements OnInit {
   private fb   = inject(FormBuilder);
   private auth = inject(AuthService);
 
-  loginMethod: 'password' | 'session' = 'password';
+  loginMethod: 'password' = 'password';
 
   passwordForm: FormGroup = this.fb.group({
     email:      ['', [Validators.required, Validators.email]],
@@ -19,16 +19,10 @@ export class LoginComponent implements OnInit {
     rememberMe: [false]
   });
 
-  sessionForm: FormGroup = this.fb.group({
-    username:   ['', Validators.required],
-    rememberMe: [false]
-  });
-
   submitted   = false;
   isLoading   = false;
   loginError  = '';
   isDarkTheme = false;
-  tryingAutoLogin = false;
 
   ngOnInit(): void {
     this.isLoading = false;
@@ -60,21 +54,5 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  onSessionLogin(): void {
-    this.submitted  = true;
-    this.loginError = '';
-    if (this.sessionForm.invalid) return;
-
-    this.isLoading = true;
-    this.auth.loginWithUsername(this.sessionForm.value.username).subscribe({
-      next: () => {
-        this.isLoading = false;
-        this.auth.redirectByRole();
-      },
-      error: () => {
-        this.isLoading  = false;
-        this.loginError = 'Echec login.';
-      }
-    });
-  }
+  onSessionLogin(): void {}
 }

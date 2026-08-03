@@ -12,52 +12,13 @@
       <i class="bi bi-shield-lock" aria-hidden="true"></i>
     </div>
 
-    <div *ngIf="tryingAutoLogin" class="text-center">
-      <div class="spinner-border text-primary mb-3" role="status">
-        <span class="visually-hidden">Chargement...</span>
-      </div>
-      <p class="text-muted">Tentative de connexion automatique avec votre session Windows...</p>
-    </div>
-
-    <div *ngIf="!tryingAutoLogin">
+    <div>
       <div class="mb-4">
         <p class="eyebrow mb-1">Accès sécurisé</p>
         <h1 class="h4 mb-1">Connexion</h1>
-        <p class="text-muted mb-0">Choisissez votre méthode de connexion.</p>
-        <div class="btn-group w-100 mt-3" role="group">
-          <button type="button" class="btn" [class.btn-primary]="loginMethod === 'session'" [class.btn-outline-secondary]="loginMethod !== 'session'" (click)="loginMethod = 'session'">Session Windows</button>
-          <button type="button" class="btn" [class.btn-primary]="loginMethod === 'password'" [class.btn-outline-secondary]="loginMethod !== 'password'" (click)="loginMethod = 'password'">Mot de passe</button>
-        </div>
       </div>
 
-      <form *ngIf="loginMethod === 'session'" [formGroup]="sessionForm" (ngSubmit)="onSessionLogin()" [class.was-validated]="submitted" novalidate>
-        <div class="mb-3">
-          <label class="form-label" for="sessionUsername">Nom d'utilisateur Windows</label>
-          <input
-            class="form-control"
-            id="sessionUsername"
-            type="text"
-            formControlName="username"
-            placeholder="ex : jdoe"
-            required
-            [class.is-invalid]="submitted && sessionForm.get('username')?.invalid">
-          <div class="invalid-feedback">Veuillez saisir votre nom d'utilisateur.</div>
-        </div>
-
-        <div class="form-check mb-4">
-          <input class="form-check-input" type="checkbox" id="rememberMeSession" formControlName="rememberMe">
-          <label class="form-check-label" for="rememberMeSession">Se souvenir de moi</label>
-        </div>
-
-        <div class="alert alert-danger py-2" *ngIf="loginError">{{ loginError }}</div>
-
-        <button class="btn btn-primary w-100" type="submit" [disabled]="isLoading">
-          <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-          {{ isLoading ? 'Connexion en cours…' : 'Se connecter' }}
-        </button>
-      </form>
-
-      <form *ngIf="loginMethod === 'password'" [formGroup]="passwordForm" (ngSubmit)="onPasswordLogin()" [class.was-validated]="submitted" novalidate>
+      <form [formGroup]="passwordForm" (ngSubmit)="onPasswordLogin()" [class.was-validated]="submitted" novalidate>
         <div class="mb-3">
           <label class="form-label" for="loginEmail">Adresse e-mail</label>
           <input
