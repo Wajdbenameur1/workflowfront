@@ -1,0 +1,276 @@
+<div class="admin-shell" [class.dark-theme]="isDarkTheme">
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <a class="brand-mark" routerLink="/adminApprob/dashboard">
+        <div class="brand-logo-wrap"><img src="images/png/logoAttijari.png" alt="Attijari Bank" class="brand-logo-full"></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Admin Approbateur</span>
+      <a class="nav-link" routerLink="/adminApprob/dashboard" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span></a>
+      <a class="nav-link" routerLink="/adminApprob/validation-demandes" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-clipboard2-check"></i></span><span class="nav-text">Approuver les demandes</span></a>
+      <a class="nav-link" routerLink="/adminApprob/mes-demandes" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-list-check"></i></span><span class="nav-text">Mes demandes</span></a>
+      <a class="nav-link" routerLink="/adminApprob/anomalies" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-shield-exclamation"></i></span><span class="nav-text">Détection d'anomalies</span></a>
+      <a class="nav-link" routerLink="/adminApprob/calendrier" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-calendar3"></i></span><span class="nav-text">Calendrier RDV</span></a>
+      <a class="nav-link" routerLink="/adminApprob/stats-anomalies" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span><span class="nav-text">Statistiques</span></a>
+      <a class="nav-link" routerLink="/adminApprob/users" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Utilisateurs</span></a>
+      <span class="nav-section-label">Compte</span>
+      <a class="nav-link" routerLink="/adminApprob/profile" routerLinkActive="active"><span class="nav-icon"><i class="bi bi-person-badge"></i></span><span class="nav-text">Mon profil</span></a>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <nav class="navbar admin-navbar navbar-expand bg-white attijari-navbar">
+      <div class="container-fluid px-3 px-lg-4">
+        <button class="sidebar-toggle me-3" (click)="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="d-flex align-items-center gap-2">
+          <div class="navbar-icon-box"><i class="bi bi-graph-up-arrow text-white fs-6"></i></div>
+          <div>
+            <div class="fw-bold" style="font-size:15px;line-height:1.2">Statistiques des Anomalies</div>
+            <div class="text-muted" style="font-size:11px">Analyse et visualisation des données clients</div>
+          </div>
+        </div>
+        <div class="ms-auto">
+          <button class="icon-button" (click)="toggleTheme()">
+            <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-bg px-3 px-lg-4 py-4">
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="height:60vh">
+        <div class="text-center">
+          <div class="spinner-border mb-3" style="width:48px;height:48px;color:#E63020"></div>
+          <div class="text-muted small">Chargement des statistiques…</div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading && data">
+
+        <!-- ── KPI Row ── -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="card shadow-sm kpi-card">
+              <div class="kpi-accent" style="background:linear-gradient(90deg,#E63020,#F5A800)"></div>
+              <div class="kpi-inner">
+                <div class="kpi-icon" style="background:#fdf0ee"><i class="bi bi-people-fill" style="color:#E63020"></i></div>
+                <div>
+                  <div class="kpi-value" style="color:#E63020">{{ data.nb_clients }}</div>
+                  <div class="kpi-label">Clients analysés</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card shadow-sm kpi-card">
+              <div class="kpi-accent" style="background:linear-gradient(90deg,#1A1A1A,#E63020)"></div>
+              <div class="kpi-inner">
+                <div class="kpi-icon" style="background:#f0f0f0"><i class="bi bi-person-exclamation" style="color:#1A1A1A"></i></div>
+                <div>
+                  <div class="kpi-value" style="color:#1A1A1A">{{ data.nb_clients_avec_anomalie }}</div>
+                  <div class="kpi-label">Clients avec anomalies</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card shadow-sm kpi-card">
+              <div class="kpi-accent" style="background:linear-gradient(90deg,#F5A800,#E63020)"></div>
+              <div class="kpi-inner">
+                <div class="kpi-icon" style="background:#fff8e7"><i class="bi bi-bug-fill" style="color:#F5A800"></i></div>
+                <div>
+                  <div class="kpi-value" style="color:#F5A800">{{ data.nb_anomalies_total }}</div>
+                  <div class="kpi-label">Anomalies détectées</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card shadow-sm kpi-card">
+              <div class="kpi-accent" style="background:linear-gradient(90deg,#E63020,#1A1A1A)"></div>
+              <div class="kpi-inner">
+                <div class="kpi-icon" style="background:#fdf0ee"><i class="bi bi-percent" style="color:#c0392b"></i></div>
+                <div>
+                  <div class="kpi-value" style="color:#c0392b">{{ tauxAnomalies }}%</div>
+                  <div class="kpi-label">Taux d'anomalies</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Donut + Barres ── -->
+        <div class="row g-3 mb-4">
+
+          <!-- Donut sévérité -->
+          <div class="col-lg-4">
+            <div class="card section-card h-100">
+              <div class="section-header">
+                <div class="section-header-icon" style="background:#fdf0ee"><i class="bi bi-pie-chart-fill" style="color:#E63020"></i></div>
+                <span class="section-title">Répartition par sévérité</span>
+              </div>
+              <div class="card-body d-flex flex-column align-items-center pt-4 pb-3 px-4">
+                <div class="donut-wrap mb-3">
+                  <svg viewBox="0 0 100 100" class="donut-svg">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f0f0ec" stroke-width="14"/>
+                    <circle *ngFor="let seg of donutSegments"
+                      cx="50" cy="50" r="40" fill="none"
+                      [attr.stroke]="seg.color" stroke-width="14"
+                      [attr.stroke-dasharray]="seg.dashArray"
+                      [attr.stroke-dashoffset]="seg.dashOffset"
+                      transform="rotate(-90 50 50)">
+                    </circle>
+                    <text x="50" y="45" text-anchor="middle" font-size="15" font-weight="800" fill="#1A1A1A">{{ data.nb_clients_avec_anomalie }}</text>
+                    <text x="50" y="57" text-anchor="middle" font-size="7" fill="#9ca3af">clients</text>
+                  </svg>
+                </div>
+                <div class="w-100">
+                  <div *ngFor="let s of severityData" class="legend-row">
+                    <div class="legend-dot" [style.background]="s.color"></div>
+                    <span class="flex-grow-1" style="font-size:13px;color:#374151">{{ s.label }}</span>
+                    <span class="fw-bold me-2" style="font-size:14px">{{ s.count }}</span>
+                    <span class="badge rounded-pill text-white" [style.background]="s.color" style="min-width:40px;font-size:11px">{{ s.percent }}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barres par champ -->
+          <div class="col-lg-8">
+            <div class="card section-card h-100">
+              <div class="section-header">
+                <div class="section-header-icon" style="background:#fff8e7"><i class="bi bi-bar-chart-fill" style="color:#F5A800"></i></div>
+                <span class="section-title">Anomalies par champ détecté</span>
+                <span class="ms-auto badge rounded-pill text-white" style="background:#1A1A1A;font-size:11px">{{ colonnesData.length }} champs</span>
+              </div>
+              <div class="card-body py-3 px-4">
+                <div *ngFor="let col of colonnesData; let i = index" class="prog-row">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="prog-label">{{ col.label }}</span>
+                    <div class="d-flex align-items-center gap-2">
+                      <span style="font-size:13px;font-weight:600;color:#1A1A1A">{{ col.count }}</span>
+                      <span class="badge rounded-pill text-white" [style.background]="col.color" style="min-width:38px;font-size:10px">{{ col.percent }}%</span>
+                    </div>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill" [style.width.%]="col.percent" [style.background]="col.color"></div>
+                  </div>
+                </div>
+                <div *ngIf="colonnesData.length === 0" class="text-center py-5 opacity-50">
+                  <i class="bi bi-bar-chart fs-1 d-block mb-2" style="color:#E63020"></i>
+                  <span class="text-muted small">Aucune donnée disponible</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Top clients + Profession ── -->
+        <div class="row g-3 mb-4">
+          <!-- Top clients -->
+          <div class="col-lg-6">
+            <div class="card section-card">
+              <div class="section-header">
+                <div class="section-header-icon" style="background:#fff8e7"><i class="bi bi-trophy-fill" style="color:#F5A800"></i></div>
+                <span class="section-title">Top clients les plus touchés</span>
+              </div>
+              <div class="card-body py-3 px-4">
+                <div *ngFor="let c of topClients; let i = index" class="d-flex align-items-center gap-3 mb-3">
+                  <div class="rank-badge" [class.rank-1]="i===0" [class.rank-2]="i===1" [class.rank-3]="i===2" [class.rank-n]="i>2">{{ i+1 }}</div>
+                  <div class="flex-grow-1">
+                    <div style="font-size:13px;font-weight:600;color:#1A1A1A">{{ c.nom }} {{ c.prenom }}</div>
+                    <div class="prog-track mt-1" style="height:6px">
+                      <div class="prog-fill" [style.width.%]="c.percent" style="background:linear-gradient(90deg,#E63020,#F5A800)"></div>
+                    </div>
+                  </div>
+                  <span class="badge rounded-pill text-white" style="background:#E63020;font-size:12px;min-width:28px">{{ c.count }}</span>
+                </div>
+                <div *ngIf="topClients.length === 0" class="text-center py-4 opacity-50">
+                  <i class="bi bi-person-x fs-1 d-block mb-2" style="color:#E63020"></i>
+                  <span class="text-muted small">Aucun client</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profession -->
+          <div class="col-lg-6">
+            <div class="card section-card">
+              <div class="section-header">
+                <div class="section-header-icon" style="background:#f0f0f0"><i class="bi bi-briefcase-fill" style="color:#1A1A1A"></i></div>
+                <span class="section-title">Anomalies par profession</span>
+              </div>
+              <div class="card-body py-3 px-4">
+                <div *ngFor="let p of professionData; let i = index" class="prog-row">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="prog-label">{{ p.label }}</span>
+                    <span style="font-size:12px;font-weight:600;color:#1A1A1A">{{ p.count }}</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill" [style.width.%]="p.percent" [style.background]="COLORS[i % COLORS.length]"></div>
+                  </div>
+                </div>
+                <div *ngIf="professionData.length === 0" class="text-center py-4 opacity-50">
+                  <i class="bi bi-briefcase fs-1 d-block mb-2" style="color:#F5A800"></i>
+                  <span class="text-muted small">Aucune donnée</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Tableau récap ── -->
+        <div class="card section-card">
+          <div class="section-header">
+            <div class="section-header-icon" style="background:#fdf0ee"><i class="bi bi-table" style="color:#E63020"></i></div>
+            <span class="section-title">Récapitulatif détaillé par champ</span>
+            <span class="ms-auto text-muted" style="font-size:12px">{{ data.nb_anomalies_total }} anomalies au total</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table attijari-table mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Champ</th>
+                    <th>Anomalies</th>
+                    <th>% du total</th>
+                    <th style="min-width:200px">Visualisation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let col of colonnesData">
+                    <td class="ps-4 fw-semibold" style="color:#1A1A1A">{{ col.label }}</td>
+                    <td>
+                      <span class="badge rounded-pill text-white" [style.background]="col.color">{{ col.count }}</span>
+                    </td>
+                    <td class="fw-semibold" [style.color]="col.color">{{ col.percent }}%</td>
+                    <td>
+                      <div class="prog-track" style="height:8px">
+                        <div class="prog-fill" [style.width.%]="col.percent" [style.background]="col.color"></div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- Error -->
+      <div *ngIf="!loading && !data" class="text-center py-5">
+        <i class="bi bi-database-x" style="font-size:64px;color:#e5e7eb"></i>
+        <div class="text-muted mt-3 mb-3">Impossible de charger les statistiques</div>
+        <button class="btn rounded-pill px-4 text-white" style="background:#E63020" (click)="loadStats()">
+          <i class="bi bi-arrow-clockwise me-2"></i>Réessayer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

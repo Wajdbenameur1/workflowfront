@@ -29,6 +29,9 @@ import { UsersListApprobComponent } from './back/adminApprob/users-list/users-li
 import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
 import { MesDemandesApprobComponent } from './back/adminApprob/mes-demandes/mes-demandes-approb.component';
 import { AddUserApprobComponent } from './back/adminApprob/add-user/add-user-approb.component';
+import { AnomaliesClientComponent } from './back/adminApprob/anomalies/anomalies-client.component';
+import { CalendrierRdvComponent } from './back/adminApprob/calendrier-rdv/calendrier-rdv.component';
+import { StatsAnomaliesComponent } from './back/adminApprob/stats-anomalies/stats-anomalies.component';
 
 // Shared back
 import { GestionUsersComponent } from './back/shared/gestion-users/gestion-users.component';
@@ -73,6 +76,9 @@ import { ChatbotComponent } from './shared/chatbot/chatbot.component';
     AdminApprobValidationDemandesComponent,
     MesDemandesApprobComponent,
     AddUserApprobComponent,
+    AnomaliesClientComponent,
+    CalendrierRdvComponent,
+    StatsAnomaliesComponent,
     // Shared back
     GestionUsersComponent,
     // ProfileMetier

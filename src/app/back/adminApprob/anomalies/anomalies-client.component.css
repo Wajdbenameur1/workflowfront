@@ -1,0 +1,146 @@
+/* Modern Styles for Anomalies Client Component */
+
+.anomaly-icon-badge {
+  background: rgba(220, 53, 69, 0.15);
+  color: #dc3545;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-right: 1rem;
+}
+
+.client-anomaly-card {
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e3e8ee;
+  overflow: hidden;
+}
+
+.client-anomaly-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.client-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.btn-icon-fav {
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  color: #adb5bd;
+  transition: color 0.2s ease, transform 0.2s ease;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.btn-icon-fav:hover {
+  color: #ffc107;
+  transform: scale(1.15);
+}
+
+.client-contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contact-pill {
+  font-size: 0.82rem;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #495057;
+}
+
+.anomalies-box {
+  background: #fef8f8;
+  border: 1px solid #fbd5d5;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.border-bottom-dashed {
+  border-bottom: 1px dashed #f5c2c2 !important;
+}
+
+.border-bottom-dashed:last-child {
+  border-bottom: none !important;
+}
+
+.anomaly-reason {
+  font-weight: 500;
+  color: #212529;
+  font-size: 0.88rem;
+}
+
+.btn-action {
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: all 0.2s ease;
+}
+
+.badge-danger {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+.badge-warning {
+  background-color: #fd7e14;
+  color: #ffffff;
+}
+
+.badge-info {
+  background-color: #0dcaf0;
+  color: #000000;
+}
+
+.backdrop-dark {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Rendez-vous Drawer */
+.rdv-drawer {
+  position: fixed;
+  top: 0;
+  right: -420px;
+  width: 400px;
+  height: 100vh;
+  background: #ffffff;
+  z-index: 1060;
+  transition: right 0.3s ease-in-out;
+  overflow-y: auto;
+}
+
+.rdv-drawer.open {
+  right: 0;
+}
+
+.phone-call-avatar {
+  width: 90px;
+  height: 90px;
+  background: #e8f5e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
