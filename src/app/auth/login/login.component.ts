@@ -11,7 +11,7 @@ export class LoginComponent implements OnInit {
   private fb   = inject(FormBuilder);
   private auth = inject(AuthService);
 
-  loginMethod: 'password' | 'session' = 'session'; // default to session login
+  loginMethod: 'password' | 'session' = 'password';
 
   passwordForm: FormGroup = this.fb.group({
     email:      ['', [Validators.required, Validators.email]],
@@ -28,23 +28,10 @@ export class LoginComponent implements OnInit {
   isLoading   = false;
   loginError  = '';
   isDarkTheme = false;
-  tryingAutoLogin = true;
+  tryingAutoLogin = false;
 
   ngOnInit(): void {
-    // Try to auto-login with Windows credentials when component initializes
-    this.isLoading = true;
-    this.auth.loginWithUsername().subscribe({
-      next: () => {
-        this.isLoading = false;
-        this.tryingAutoLogin = false;
-        this.auth.redirectByRole();
-      },
-      error: () => {
-        // Auto-login failed, let user enter username manually
-        this.isLoading = false;
-        this.tryingAutoLogin = false;
-      }
-    });
+    this.isLoading = false;
   }
 
   toggleTheme(): void {
@@ -86,7 +73,7 @@ export class LoginComponent implements OnInit {
       },
       error: () => {
         this.isLoading  = false;
-        this.loginError = 'Nom d\'utilisateur incorrect.';
+        this.loginError = 'Echec login.';
       }
     });
   }
