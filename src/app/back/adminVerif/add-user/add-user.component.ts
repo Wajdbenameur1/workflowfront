@@ -100,6 +100,11 @@ export class AddUserComponent implements OnInit {
       return;
     }
 
+    // Générer un mot de passe automatiquement si l'admin n'en a pas saisi
+    if (!this.generatedPassword && !this.form.getRawValue().password) {
+      this.generatePassword();
+    }
+
     this.isLoading = true;
     const payload: CreateUserRequest = {
       prenom:          this.form.value.prenom,
