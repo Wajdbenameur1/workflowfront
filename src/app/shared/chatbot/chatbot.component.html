@@ -7,8 +7,8 @@
   <div class="chatbot-panel shadow" *ngIf="isOpen" [ngClass]="{'chatbot-panel-expanded': isExpanded}">
     <div class="chatbot-header">
       <div>
-        <h5 class="mb-0">Assistant référentiel</h5>
-        <small>Questions sur les agences, produits, demandes et plus encore</small>
+        <h5 class="mb-0">Assistant Workflow</h5>
+        <small>Questions uniquement sur l'application, ses écrans, rôles, demandes et référentiels</small>
       </div>
       <div class="d-flex gap-2 align-items-center">
         <button class="btn btn-link text-white p-0" type="button" (click)="toggleExpand()" [attr.aria-expanded]="isExpanded" aria-label="Agrandir le chat">
@@ -22,7 +22,7 @@
 
     <div class="chatbot-body">
       <div *ngIf="messages.length === 0 && !isLoading" class="empty-state">
-        Bonjour 👋 Posez votre question au chatbot pour obtenir de l’aide dans l’application.
+        Bonjour 👋 Posez une question sur l'application Workflow : connexion, rôles, demandes, validation, utilisateurs ou référentiels.
       </div>
 
       <div *ngFor="let message of messages" class="message" [ngClass]="message.sender === 'user' ? 'message-user' : 'message-bot'">

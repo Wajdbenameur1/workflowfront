@@ -68,13 +68,13 @@
           <div class="col-6 col-md-4">
             <div class="metric-card metric-info">
               <div class="metric-top"><span class="metric-label">En attente approbation</span><span class="metric-icon"><i class="bi bi-hourglass-split"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_APPROBATEUR' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:'VALIDE_ADMIN_VERIFICATEUR' }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
             <div class="metric-card metric-success">
               <div class="metric-top"><span class="metric-label">Validées</span><span class="metric-icon"><i class="bi bi-check-circle"></i></span></div>
-              <div class="metric-value">{{ demandes | countStatus:'VALIDE' }}</div>
+              <div class="metric-value">{{ demandes | countStatus:['VALIDE_ADMIN_APPROBATEUR','VALIDE'] }}</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
@@ -98,10 +98,13 @@
               </div>
             </div>
             <div class="col-12 col-md-4">
-              <select class="form-select" [(ngModel)]="filterStatus">
+              <select class="form-select" [ngModel]="filterStatus" (change)="onFilterChange($event)">
                 <option value="">Tous les statuts</option>
-                <option value="VALIDE_ADMIN_APPROBATEUR">En attente approbation</option>
-                <option value="VALIDE">Validées</option>
+                <option value="VALIDE_VERIFICATEUR_STRUCTURE">En attente vérification</option>
+                <option value="VALIDE_ADMIN_VERIFICATEUR">En attente approbation</option>
+                <option value="VALIDE_ADMIN_APPROBATEUR">Approuvé par Admin Approbateur</option>
+                <option value="VALIDE">Validées (ancien)</option>
+                <option value="validated_by_both">Validé par Admin Vérificateur ET Admin Approbateur</option>
                 <option value="REJETE">Rejetées</option>
               </select>
             </div>

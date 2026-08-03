@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { DemandeDto, DemandeDetailDto, PartieDemande, TypeDemande } from '../models/demande.model';
 
 export interface CreateDemandePayload {
@@ -110,8 +110,19 @@ export class DemandeService {
 
   // ── Référentiel ──────────────────────────────────────────────────
   getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string }[]> {
-    return this.http.get<{ id: number; label: string }[]>(
-      `${this.refApi}/referentiel/${partie}s`
+    return this.http.get<any[]>(`${this.refApi}/referentiel/${partie}s`).pipe(
+      map((items) =>
+        (items || []).map((item) => {
+          let label = '';
+          if (partie === 'agence') label = item.nom ? (item.codeAgence ? `${item.nom} (${item.codeAgence})` : item.nom) : `Agence #${item.id}`;
+          else if (partie === 'table') label = item.nomNouvelle || item.nomAncien || `Table #${item.id}`;
+          else if (partie === 'specialite') label = item.libelle || item.codeSpecialite || `Spécialité #${item.id}`;
+          else if (partie === 'segment') label = item.libelle ? (item.code ? `${item.code} - ${item.libelle}` : item.libelle) : `Segment #${item.id}`;
+          else label = item.libelle || item.nom || `#${item.id}`;
+
+          return { id: item.id, label };
+        })
+      )
     );
   }
 

@@ -133,7 +133,7 @@
                     <span class="badge" [ngClass]="statusClass(d.status)">{{ statusLabel(d.status) }}</span>
                   </td>
                   <td class="text-end pe-3" (click)="$event.stopPropagation()">
-                    <ng-container *ngIf="d.status === 'VALIDE_ADMIN_VERIFICATEUR'">
+                    <ng-container *ngIf="d.status === 'VALIDE_VERIFICATEUR_STRUCTURE'">
                       <button class="btn btn-sm btn-success me-1"
                         [disabled]="processingId === d.id" (click)="valider(d.id)">
                         <span *ngIf="processingId === d.id" class="spinner-border spinner-border-sm me-1"></span>
@@ -144,7 +144,7 @@
                         <i class="bi bi-x-lg"></i> Rejeter
                       </button>
                     </ng-container>
-                    <span class="text-muted small" *ngIf="d.status !== 'VALIDE_ADMIN_VERIFICATEUR'">—</span>
+                    <span class="text-muted small" *ngIf="d.status !== 'VALIDE_VERIFICATEUR_STRUCTURE'">—</span>
                   </td>
                 </tr>
               </tbody>
@@ -198,7 +198,7 @@
           </tbody>
         </table>
       </div>
-      <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="selectedDetail.status === 'VALIDE_ADMIN_VERIFICATEUR'">
+      <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="selectedDetail.status === 'VALIDE_VERIFICATEUR_STRUCTURE'">
         <button class="btn btn-outline-secondary btn-sm" (click)="closeDetail()">Fermer</button>
         <button class="btn btn-outline-danger btn-sm" (click)="rejeter(selectedDetail.id); closeDetail()">
           <i class="bi bi-x-lg me-1"></i>Rejeter
@@ -207,7 +207,7 @@
           <i class="bi bi-check-lg me-1"></i>Valider
         </button>
       </div>
-      <div class="d-flex justify-content-end mt-3" *ngIf="selectedDetail.status !== 'VALIDE_ADMIN_VERIFICATEUR'">
+      <div class="d-flex justify-content-end mt-3" *ngIf="selectedDetail.status !== 'VALIDE_VERIFICATEUR_STRUCTURE'">
         <button class="btn btn-outline-secondary btn-sm" (click)="closeDetail()">Fermer</button>
       </div>
     </ng-container>

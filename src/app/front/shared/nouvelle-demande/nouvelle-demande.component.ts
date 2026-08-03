@@ -214,6 +214,7 @@ export class NouvelleDemandComponent {
 
   loadReferentiel(): void {
     this.isLoadingRef = true;
+    this.errorMsg = '';
     this.demSvc.getReferentiel(this.selectedPartie!).subscribe({
       next:  (items) => { this.referentielItems = items; this.isLoadingRef = false; },
       error: ()      => { this.isLoadingRef = false; this.errorMsg = 'Erreur chargement liste.'; }
@@ -373,7 +374,7 @@ export class NouvelleDemandComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMsg  = err.error ?? 'Erreur lors de la création.';
+        this.errorMsg  = (typeof err.error === 'string' ? err.error : err.message) ?? 'Erreur lors de la création.';
       }
     });
   }
@@ -407,7 +408,7 @@ export class NouvelleDemandComponent {
         this.successMsg = `Demande de suppression #D-${d.id} créée.`;
         setTimeout(() => this.router.navigate([this.dashboardRoute]), 2000);
       },
-      error: (err) => { this.isLoading = false; this.errorMsg = err.error ?? 'Erreur.'; }
+      error: (err) => { this.isLoading = false; this.errorMsg = (typeof err.error === 'string' ? err.error : err.message) ?? 'Erreur.'; }
     });
   }
 

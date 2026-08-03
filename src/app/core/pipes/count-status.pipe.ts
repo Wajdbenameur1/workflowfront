@@ -3,7 +3,8 @@ import { DemandeDto } from '../models/demande.model';
 
 @Pipe({ name: 'countStatus' })
 export class CountStatusPipe implements PipeTransform {
-  transform(demandes: DemandeDto[], status: string): number {
-    return demandes.filter(d => d.status === status).length;
+  transform(demandes: DemandeDto[], status: string | string[]): number {
+    const statuses = Array.isArray(status) ? status : [status];
+    return demandes.filter(d => statuses.includes(d.status)).length;
   }
 }
