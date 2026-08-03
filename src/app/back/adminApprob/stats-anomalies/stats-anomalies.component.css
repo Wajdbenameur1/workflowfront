@@ -1,0 +1,86 @@
+/* ══════════════════════════════════════
+   COULEURS ATTIJARI BANK
+   Rouge   : #E63020
+   Orange  : #F5A800
+   Noir    : #1A1A1A
+══════════════════════════════════════ */
+
+.page-bg { background: #f5f5f0; min-height: calc(100vh - 60px); }
+
+.attijari-navbar { border-bottom: 3px solid #E63020 !important; }
+.navbar-icon-box {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #E63020, #F5A800);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── KPI ── */
+.kpi-card {
+  border-radius: 16px !important; border: none !important;
+  padding: 0; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.12) !important; }
+.kpi-inner { padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+.kpi-accent { height: 4px; }
+.kpi-icon {
+  width: 54px; height: 54px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
+}
+.kpi-value { font-size: 30px; font-weight: 800; line-height: 1; }
+.kpi-label { font-size: 12px; color: #6b7280; margin-top: 3px; }
+
+/* ── Section cards ── */
+.section-card {
+  border-radius: 18px !important; border: none !important; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.07) !important;
+}
+.section-header {
+  padding: 15px 20px; border-bottom: 1px solid #f0f0ec;
+  display: flex; align-items: center; gap: 10px; background: #fff;
+}
+.section-header-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+}
+.section-title { font-weight: 600; font-size: 14px; color: #1A1A1A; }
+
+/* ── Progress bars ── */
+.prog-row { margin-bottom: 14px; }
+.prog-label { font-size: 13px; font-weight: 500; color: #374151; }
+.prog-track { height: 10px; border-radius: 99px; background: #f0f0ec; overflow: hidden; margin-top: 5px; }
+.prog-fill  { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(.4,0,.2,1); }
+
+/* ── Donut ── */
+.donut-wrap { width: 175px; height: 175px; margin: 0 auto; }
+.donut-svg  { width: 100%; height: 100%; drop-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.legend-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f0; }
+.legend-row:last-child { border-bottom: none; }
+
+/* ── Top clients ── */
+.rank-badge {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+}
+.rank-1 { background: linear-gradient(135deg, #F5A800, #fde68a); color: #78350f; }
+.rank-2 { background: linear-gradient(135deg, #e5e7eb, #d1d5db); color: #374151; }
+.rank-3 { background: linear-gradient(135deg, #fecaca, #fca5a5); color: #991b1b; }
+.rank-n { background: #f5f5f0; color: #6b7280; }
+
+/* ── Table ── */
+.attijari-table thead th {
+  background: linear-gradient(135deg, #1A1A1A 0%, #2d2d2d 100%);
+  color: #fff; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .5px;
+  padding: 13px 16px; border: none;
+}
+.attijari-table tbody tr:hover td { background: #fff8e7; }
+.attijari-table tbody td { border-color: #f5f5f0; padding: 12px 16px; font-size: 13px; }
+
+/* ── Responsive ── */
+@media (max-width: 991px) {
+  .admin-sidebar { transform: translateX(-100%); position: fixed; z-index: 1050; height: 100vh; }
+  .admin-sidebar.open { transform: translateX(0); }
+}

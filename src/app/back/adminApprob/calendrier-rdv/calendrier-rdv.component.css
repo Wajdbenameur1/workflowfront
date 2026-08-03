@@ -1,0 +1,161 @@
+/* ══════════════════════════════════════
+   COULEURS ATTIJARI BANK
+   Rouge   : #E63020
+   Orange  : #F5A800
+   Noir    : #1A1A1A
+══════════════════════════════════════ */
+
+/* ── Page Background ── */
+.page-bg {
+  background: #f5f5f0;
+  min-height: calc(100vh - 60px);
+}
+
+/* ── Navbar accent ── */
+.attijari-navbar {
+  border-bottom: 3px solid #E63020 !important;
+}
+.navbar-icon-box {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #E63020, #F5A800);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── KPI Cards ── */
+.stat-card {
+  border-radius: 16px !important;
+  border: none !important;
+  padding: 20px 22px;
+  display: flex; align-items: center; gap: 16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-top: 3px solid transparent !important;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.12) !important; }
+.stat-card.red   { border-top-color: #E63020 !important; }
+.stat-card.orange{ border-top-color: #F5A800 !important; }
+.stat-card.dark  { border-top-color: #1A1A1A !important; }
+.stat-card.mixed { border-top-color: #c0392b !important; }
+
+.stat-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stat-icon.red-bg    { background: #fdf0ee; }
+.stat-icon.orange-bg { background: #fff8e7; }
+.stat-icon.dark-bg   { background: #f0f0f0; }
+.stat-icon.mixed-bg  { background: #fef5f5; }
+
+.stat-val { font-size: 28px; font-weight: 800; line-height: 1; }
+.stat-lbl { font-size: 12px; color: #6b7280; margin-top: 3px; }
+
+/* ── Calendar Card ── */
+.cal-card {
+  border-radius: 18px !important;
+  border: none !important;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.08) !important;
+}
+.cal-header {
+  background: linear-gradient(135deg, #1A1A1A 0%, #E63020 60%, #F5A800 100%);
+  padding: 18px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cal-header h6 { color: #fff; font-size: 16px; font-weight: 700; margin: 0; letter-spacing: .3px; }
+.cal-nav-btn {
+  background: rgba(255,255,255,.15); border: none; color: #fff;
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.15s;
+}
+.cal-nav-btn:hover { background: rgba(255,255,255,.3); }
+
+/* ── Grid ── */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px; padding: 12px; background: #fff;
+}
+.cal-day-header {
+  text-align: center; font-size: 11px; font-weight: 700;
+  color: #9ca3af; padding: 8px 0;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.cal-day {
+  min-height: 78px; border-radius: 12px; padding: 7px 6px;
+  cursor: pointer; transition: background 0.15s, box-shadow 0.15s; position: relative;
+}
+.cal-day:hover:not(.cal-empty) { background: #fff8e7; box-shadow: 0 2px 8px rgba(230,48,32,.1); }
+.cal-empty { cursor: default; background: transparent !important; }
+
+.cal-today {
+  background: linear-gradient(135deg, #fff8e7, #fdf0ee) !important;
+  border: 2px solid #E63020;
+}
+.cal-selected {
+  background: #fdf0ee !important;
+  box-shadow: 0 0 0 2px #F5A800;
+}
+
+.cal-day-num {
+  font-size: 13px; color: #374151;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 4px; font-weight: 500;
+}
+.cal-today .cal-day-num {
+  background: linear-gradient(135deg, #E63020, #F5A800);
+  color: #fff; font-weight: 700;
+}
+.cal-has-rdv .cal-day-num { font-weight: 800; }
+
+.cal-rdv-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.cal-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #E63020; display: inline-block;
+  box-shadow: 0 1px 3px rgba(230,48,32,.4);
+}
+.cal-dot.dot-annule { background: #6b7280; }
+.cal-more { font-size: 9px; color: #6b7280; font-weight: 600; }
+
+/* ── Detail Panel ── */
+.detail-card {
+  border-radius: 18px !important; border: none !important; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.08) !important;
+}
+.detail-header {
+  background: linear-gradient(135deg, #1A1A1A 0%, #E63020 60%, #F5A800 100%);
+  padding: 16px 20px;
+}
+.detail-header h6  { color: #fff; margin: 0; font-size: 14px; font-weight: 600; }
+.detail-header div { color: rgba(255,255,255,.7); font-size: 12px; margin-top: 3px; }
+
+.rdv-item {
+  border-radius: 12px; border: 1px solid #f0f0f0 !important; background: #fafafa;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rdv-item:hover { border-color: #E63020 !important; box-shadow: 0 2px 12px rgba(230,48,32,.1); }
+.empty-state { color: #9ca3af; }
+
+/* ── Table ── */
+.list-card { border-radius: 18px !important; border: none !important; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,.08) !important; }
+.list-header { background: #fff; border-bottom: 1px solid #f0f0f0; padding: 16px 20px; }
+.attijari-table thead th {
+  background: linear-gradient(135deg, #1A1A1A, #2d2d2d);
+  color: #fff; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .5px; padding: 13px 16px; border: none;
+}
+.attijari-table tbody tr:hover { background: #fff8e7; }
+.attijari-table tbody td { border-color: #f5f5f0; padding: 13px 16px; font-size: 13px; }
+
+.client-avatar {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, #E63020, #F5A800);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 991px) {
+  .admin-sidebar { transform: translateX(-100%); position: fixed; z-index: 1050; height: 100vh; }
+  .admin-sidebar.open { transform: translateX(0); }
+}

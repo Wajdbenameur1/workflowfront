@@ -18,6 +18,9 @@ import { UsersListApprobComponent } from './back/adminApprob/users-list/users-li
 import { AdminApprobValidationDemandesComponent } from './back/adminApprob/validation-demandes/validation-demandes.component';
 import { MesDemandesApprobComponent } from './back/adminApprob/mes-demandes/mes-demandes-approb.component';
 import { AddUserApprobComponent } from './back/adminApprob/add-user/add-user-approb.component';
+import { AnomaliesClientComponent } from './back/adminApprob/anomalies/anomalies-client.component';
+import { CalendrierRdvComponent } from './back/adminApprob/calendrier-rdv/calendrier-rdv.component';
+import { StatsAnomaliesComponent } from './back/adminApprob/stats-anomalies/stats-anomalies.component';
 import { UsersListVerifComponent } from './back/adminVerif/users-list/users-list.component';
 
 import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard/dashboard.component';
@@ -64,6 +67,9 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard',           component: AdminApprobDashboardComponent },
+      { path: 'anomalies',           component: AnomaliesClientComponent },
+      { path: 'calendrier',          component: CalendrierRdvComponent },
+      { path: 'stats-anomalies',     component: StatsAnomaliesComponent },
       { path: 'profile',             component: AdminApprobProfileComponent },
       { path: 'users',               component: UsersListApprobComponent },
       { path: 'validation-demandes', component: AdminApprobValidationDemandesComponent },
