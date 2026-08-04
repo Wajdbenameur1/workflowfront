@@ -66,6 +66,7 @@ export class NouvelleDemandComponent {
   agenceForm: FormGroup = this.fb.group({
     codeAgence: ['', Validators.required], nom: ['', Validators.required],
     direction: [''], groupe: [''], address: [''], telephone: [''],
+    status: ['ACTIF'],
   });
   tableForm: FormGroup = this.fb.group({
     nomAncien: [''],                       // requis seulement en MODIFICATION
@@ -257,6 +258,7 @@ export class NouvelleDemandComponent {
           codeAgence: data.codeAgence, nom: data.nom,
           direction: data.direction, groupe: data.groupe,
           address: data.address, telephone: data.telephone,
+          status: data.status || 'ACTIF',
         }); break;
       case 'marche':
         this.marcheForm.patchValue({ libelle: data.libelle }); break;
