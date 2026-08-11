@@ -62,10 +62,14 @@ export class DemandeService {
 
   // ── Actions ──────────────────────────────────────────────────────
   validerParAdminVerif(id: number): Observable<DemandeDto> {
-    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verif`, {});
+    const user = JSON.parse(sessionStorage.getItem('atj_user') || 'null');
+    const verificateurId = user?.id || null;
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verif`, { verificateurId });
   }
   validerParAdminApprob(id: number): Observable<DemandeDto> {
-    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, {});
+    const user = JSON.parse(sessionStorage.getItem('atj_user') || 'null');
+    const approbateurId = user?.id || null;
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, { approbateurId });
   }
   validerParValidateurStructure(id: number, validateurId: number): Observable<DemandeDto> {
     return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-structure`, { validateurId });
@@ -146,5 +150,9 @@ export class DemandeService {
 
   getRawTables(): Observable<any[]> {
     return this.http.get<any[]>(`${this.refApi}/referentiel/tables`);
+  }
+
+  migrateApprobateur(): Observable<string> {
+    return this.http.post(`${this.api}/migrate-approbateur`, {}, { responseType: 'text' });
   }
 }
