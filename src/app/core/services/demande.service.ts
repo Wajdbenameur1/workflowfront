@@ -62,10 +62,14 @@ export class DemandeService {
 
   // ── Actions ──────────────────────────────────────────────────────
   validerParAdminVerif(id: number): Observable<DemandeDto> {
-    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verif`, {});
+    const user = JSON.parse(sessionStorage.getItem('atj_user') || 'null');
+    const verificateurId = user?.id || null;
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-verif`, { verificateurId });
   }
   validerParAdminApprob(id: number): Observable<DemandeDto> {
-    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, {});
+    const user = JSON.parse(sessionStorage.getItem('atj_user') || 'null');
+    const approbateurId = user?.id || null;
+    return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-approb`, { approbateurId });
   }
   validerParValidateurStructure(id: number, validateurId: number): Observable<DemandeDto> {
     return this.http.patch<DemandeDto>(`${this.api}/${id}/valider-structure`, { validateurId });
@@ -109,18 +113,24 @@ export class DemandeService {
   }
 
   // ── Référentiel ──────────────────────────────────────────────────
-  getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string }[]> {
+  getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string; disabled?: boolean }[]> {
     return this.http.get<any[]>(`${this.refApi}/referentiel/${partie}s`).pipe(
       map((items) =>
         (items || []).map((item) => {
           let label = '';
-          if (partie === 'agence') label = item.nom ? (item.codeAgence ? `${item.nom} (${item.codeAgence})` : item.nom) : `Agence #${item.id}`;
+          let disabled = false;
+          if (partie === 'agence') {
+            label = item.nom ? (item.codeAgence ? `${item.nom} (${item.codeAgence})` : item.nom) : `Agence #${item.id}`;
+            // Agences FERME non modifiables
+            disabled = item.status === 'FERME';
+            if (disabled) label += ' — FERMÉE';
+          }
           else if (partie === 'table') label = item.nomNouvelle || item.nomAncien || `Table #${item.id}`;
           else if (partie === 'specialite') label = item.libelle || item.codeSpecialite || `Spécialité #${item.id}`;
           else if (partie === 'segment') label = item.libelle ? (item.code ? `${item.code} - ${item.libelle}` : item.libelle) : `Segment #${item.id}`;
           else label = item.libelle || item.nom || `#${item.id}`;
 
-          return { id: item.id, label };
+          return { id: item.id, label, disabled };
         })
       )
     );
@@ -140,5 +150,9 @@ export class DemandeService {
 
   getRawTables(): Observable<any[]> {
     return this.http.get<any[]>(`${this.refApi}/referentiel/tables`);
+  }
+
+  migrateApprobateur(): Observable<string> {
+    return this.http.post(`${this.api}/migrate-approbateur`, {}, { responseType: 'text' });
   }
 }

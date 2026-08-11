@@ -103,6 +103,14 @@
     border-color: #E8240C;
     background: rgba(232,36,12,0.04);
   }
+
+  &.item-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f8f9fa;
+    border-color: #dee2e6;
+    &:hover { border-color: #dee2e6; }
+  }
 }
 
 .item-dot {

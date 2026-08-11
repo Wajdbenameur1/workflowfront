@@ -20,6 +20,7 @@ export type PartieDemande =
 export interface ReferentielItem {
   id: number;
   label: string;
+  disabled?: boolean;
 }
 
 export interface DemandeDto {

@@ -215,11 +215,16 @@
   </div>
   <div class="row g-2 mt-1" *ngIf="!isLoadingRef && referentielItems.length > 0">
     <div class="col-12 col-md-6 col-xl-4" *ngFor="let item of referentielItems">
-      <button type="button" class="item-select-card w-100" [class.selected]="selectedItemId === item.id" (click)="selectedItemId = item.id">
+      <button type="button" class="item-select-card w-100"
+              [class.selected]="selectedItemId === item.id"
+              [class.item-disabled]="item.disabled"
+              [disabled]="item.disabled"
+              (click)="!item.disabled && (selectedItemId = item.id)">
         <div class="d-flex align-items-start gap-2 flex-grow-1">
           <i class="bi bi-circle-fill item-dot mt-1" [class.selected]="selectedItemId === item.id"></i>
           <div class="flex-grow-1 text-start">
             <span class="item-label d-block">{{ item.label }}</span>
+            <span *ngIf="item.disabled" class="badge bg-danger" style="font-size:10px">Non modifiable</span>
             <!-- Détail table : afficher ancien nom -->
             <ng-container *ngIf="selectedPartie === 'table'">
               <ng-container *ngIf="getTableBrute(item.id) as t">
@@ -275,6 +280,17 @@
           <div class="col-md-4">
             <label class="form-label">Téléphone</label>
             <input class="form-control" formControlName="telephone">
+          </div>
+          <!-- Statut : affiché uniquement en modification -->
+          <div class="col-md-4" *ngIf="isModif">
+            <label class="form-label fw-semibold">Statut <span class="text-danger">*</span></label>
+            <select class="form-select" formControlName="status">
+              <option value="ACTIF">✅ Ouvert (ACTIF)</option>
+              <option value="FERME">🔒 Fermé (FERME)</option>
+            </select>
+            <div class="form-text text-muted small">
+              <i class="bi bi-info-circle me-1"></i>Une agence fermée ne peut plus être modifiée.
+            </div>
           </div>
         </div>
       </ng-container>

@@ -1,57 +1,102 @@
 <div class="chatbot-wrapper">
-  <button class="chatbot-toggle btn btn-primary rounded-pill shadow" type="button" (click)="toggleChat()" [attr.aria-expanded]="isOpen">
-    <i class="bi bi-chat-dots-fill me-2"></i>
+
+  <!-- Bouton toggle -->
+  <button class="chatbot-toggle btn shadow" type="button" (click)="toggleChat()" [attr.aria-expanded]="isOpen">
+    <i class="bi" [class.bi-chat-dots-fill]="!isOpen" [class.bi-x-lg]="isOpen" style="margin-right:6px"></i>
     <span>{{ isOpen ? 'Fermer' : 'Assistant' }}</span>
   </button>
 
-  <div class="chatbot-panel shadow" *ngIf="isOpen" [ngClass]="{'chatbot-panel-expanded': isExpanded}">
+  <!-- Panneau chat -->
+  <div class="chatbot-panel" *ngIf="isOpen" [ngClass]="{'chatbot-panel-expanded': isExpanded}">
+
+    <!-- Header -->
     <div class="chatbot-header">
-      <div>
-        <h5 class="mb-0">Assistant Workflow</h5>
-        <small>Questions uniquement sur l'application, ses écrans, rôles, demandes et référentiels</small>
+      <div class="d-flex align-items-center gap-2">
+        <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="bi bi-robot" style="font-size:16px;color:#fff"></i>
+        </div>
+        <div>
+          <h5 class="mb-0">Assistant Attijari</h5>
+          <small>Données en temps réel · Workflow</small>
+        </div>
       </div>
-      <div class="d-flex gap-2 align-items-center">
-        <button class="btn btn-link text-white p-0" type="button" (click)="toggleExpand()" [attr.aria-expanded]="isExpanded" aria-label="Agrandir le chat">
-          <i class="bi" [ngClass]="isExpanded ? 'bi-fullscreen-exit' : 'bi-fullscreen'"></i>
+      <div class="d-flex gap-1 align-items-center mt-1">
+        <button class="btn btn-link p-1" type="button" (click)="clearHistory()" title="Effacer l'historique" aria-label="Effacer">
+          <i class="bi bi-trash3" style="font-size:13px"></i>
         </button>
-        <button class="btn btn-link text-white p-0" type="button" (click)="toggleChat()" aria-label="Fermer le chat">
-          <i class="bi bi-x-lg"></i>
+        <button class="btn btn-link p-1" type="button" (click)="toggleExpand()" [attr.aria-expanded]="isExpanded" aria-label="Agrandir">
+          <i class="bi" [ngClass]="isExpanded ? 'bi-fullscreen-exit' : 'bi-fullscreen'" style="font-size:13px"></i>
+        </button>
+        <button class="btn btn-link p-1" type="button" (click)="toggleChat()" aria-label="Fermer">
+          <i class="bi bi-x-lg" style="font-size:13px"></i>
         </button>
       </div>
     </div>
 
-    <div class="chatbot-body">
+    <!-- Corps -->
+    <div class="chatbot-body" #chatBody>
+
+      <!-- Empty state -->
       <div *ngIf="messages.length === 0 && !isLoading" class="empty-state">
-        Bonjour 👋 Posez une question sur l'application Workflow : connexion, rôles, demandes, validation, utilisateurs ou référentiels.
+        <i class="bi bi-chat-dots" style="font-size:40px;color:#E63020;opacity:.3;display:block;margin-bottom:10px"></i>
+        Bonjour 👋 Je connais vos données en temps réel.<br>
+        Posez-moi une question sur les demandes, clients, agences, utilisateurs ou anomalies.
       </div>
 
+      <!-- Messages -->
       <div *ngFor="let message of messages" class="message" [ngClass]="message.sender === 'user' ? 'message-user' : 'message-bot'">
+        <!-- Avatar bot -->
+        <div *ngIf="message.sender === 'bot'" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E63020,#F5A800);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px;align-self:flex-end">
+          <i class="bi bi-robot" style="font-size:12px;color:#fff"></i>
+        </div>
         <div class="bubble" [innerHTML]="message.text"></div>
+        <!-- Avatar user -->
+        <div *ngIf="message.sender === 'user'" style="width:28px;height:28px;border-radius:50%;background:#1A1A1A;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:8px;align-self:flex-end">
+          <i class="bi bi-person-fill" style="font-size:12px;color:#fff"></i>
+        </div>
       </div>
 
+      <!-- Typing indicator -->
       <div *ngIf="isLoading" class="message message-bot">
-        <div class="bubble typing">Réflexion en cours…</div>
+        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E63020,#F5A800);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px;align-self:flex-end">
+          <i class="bi bi-robot" style="font-size:12px;color:#fff"></i>
+        </div>
+        <div class="bubble typing">
+          <span style="display:inline-flex;gap:4px;align-items:center">
+            <span style="width:7px;height:7px;border-radius:50%;background:#E63020;animation:bounce 1s infinite 0s"></span>
+            <span style="width:7px;height:7px;border-radius:50%;background:#F5A800;animation:bounce 1s infinite .2s"></span>
+            <span style="width:7px;height:7px;border-radius:50%;background:#E63020;animation:bounce 1s infinite .4s"></span>
+          </span>
+        </div>
       </div>
     </div>
 
+    <!-- Footer -->
     <div class="chatbot-footer">
-      <div *ngIf="errorMessage" class="alert alert-danger py-2 mb-2">
+      <div *ngIf="errorMessage" class="alert alert-danger py-1 px-3 mb-2 small">
         {{ errorMessage }}
       </div>
-
       <div class="input-group">
         <input
           class="form-control"
           type="text"
           [(ngModel)]="input"
           (keyup.enter)="sendMessage()"
-          placeholder="Écrivez votre question..."
+          placeholder="Votre question…"
           autocomplete="off"
         />
-        <button class="btn btn-primary" type="button" (click)="sendMessage()" [disabled]="isLoading">
-          Envoyer
+        <button class="btn btn-primary d-flex align-items-center gap-1" type="button" (click)="sendMessage()" [disabled]="isLoading">
+          <i class="bi bi-send-fill" style="font-size:13px"></i>
+          <span>Envoyer</span>
         </button>
       </div>
     </div>
   </div>
 </div>
+
+<style>
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+</style>
