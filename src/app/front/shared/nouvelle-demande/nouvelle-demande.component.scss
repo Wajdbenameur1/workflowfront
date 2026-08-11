@@ -1,164 +1,373 @@
-/* ── Type cards ── */
+// ── Variables ──────────────────────────────────────────────────
+$primary:      #C8102E;
+$primary-soft: rgba(200,16,46,0.08);
+$primary-glow: rgba(200,16,46,0.18);
+$surface:      #ffffff;
+$surface-2:    #f7f8fc;
+$border:       #e4e7f0;
+$border-hover: #c0c8d8;
+$text:         #1a1d2e;
+$text-muted:   #6b7280;
+$radius-lg:    1rem;
+$radius-md:    0.75rem;
+$radius-sm:    0.5rem;
+$shadow-sm:    0 1px 4px rgba(0,0,0,.06);
+$shadow-md:    0 4px 16px rgba(0,0,0,.09);
+$shadow-hover: 0 8px 24px rgba(200,16,46,.14);
+$transition:   0.2s cubic-bezier(.4,0,.2,1);
+
+// ── Type cards ─────────────────────────────────────────────────
 .type-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem 1rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 0.75rem;
-  background: #fff;
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem;
+  border: 1.5px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color $transition, box-shadow $transition, background $transition, transform $transition;
   text-align: center;
+  box-shadow: $shadow-sm;
 
   &:hover {
-    border-color: #E8240C;
-    box-shadow: 0 2px 8px rgba(232,36,12,0.1);
+    border-color: $primary;
+    box-shadow: $shadow-hover;
+    transform: translateY(-2px);
   }
 
   &.selected {
-    border-color: #E8240C;
-    background: rgba(232,36,12,0.04);
+    border-color: $primary;
+    background: $primary-soft;
+    box-shadow: $shadow-hover;
+    transform: translateY(-2px);
   }
 }
 
 .type-card-icon {
-  font-size: 1.75rem;
-  color: #E8240C;
+  font-size: 2rem;
+  color: $primary;
+  line-height: 1;
+  background: $primary-soft;
+  border-radius: 50%;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .type-card-label {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.95rem;
+  color: $text;
+  letter-spacing: 0.01em;
 }
 
-/* ── Partie cards ── */
+// ── Partie cards ───────────────────────────────────────────────
 .partie-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-  padding: 1rem 0.75rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 0.75rem;
-  background: #fff;
+  gap: 0.45rem;
+  padding: 1.1rem 0.9rem;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color $transition, box-shadow $transition, background $transition, transform $transition;
   text-align: center;
+  box-shadow: $shadow-sm;
 
   &:hover {
-    border-color: #E8240C;
-    box-shadow: 0 2px 8px rgba(232,36,12,0.1);
+    border-color: $primary;
+    box-shadow: $shadow-hover;
+    transform: translateY(-2px);
   }
 
   &.selected {
-    border-color: #E8240C;
-    background: rgba(232,36,12,0.04);
+    border-color: $primary;
+    background: $primary-soft;
+    box-shadow: $shadow-hover;
+    transform: translateY(-2px);
   }
 }
 
 .partie-card-icon {
   font-size: 1.5rem;
-  color: #E8240C;
+  color: $primary;
+  background: $primary-soft;
+  border-radius: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .partie-card-label {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  color: $text;
 }
 
 .partie-card-desc {
   font-size: 0.72rem;
   line-height: 1.3;
+  color: $text-muted;
 }
 
-/* ── Check icon ── */
+// ── Check icon ─────────────────────────────────────────────────
 .check-icon {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  color: #E8240C;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: $primary;
   font-size: 1rem;
+  filter: drop-shadow(0 0 4px $primary-glow);
 }
 
-/* ── Item select cards (modification / suppression) ── */
+// ── Item select cards ──────────────────────────────────────────
 .item-select-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 0.5rem;
-  background: #fff;
+  padding: 0.85rem 1.1rem;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color $transition, background $transition, box-shadow $transition, transform $transition;
+  box-shadow: $shadow-sm;
 
-  &:hover { border-color: #E8240C; }
+  &:hover {
+    border-color: $primary;
+    box-shadow: 0 4px 12px rgba(200,16,46,.1);
+    transform: translateY(-1px);
+  }
 
   &.selected {
-    border-color: #E8240C;
-    background: rgba(232,36,12,0.04);
+    border-color: $primary;
+    background: $primary-soft;
+    box-shadow: 0 4px 12px rgba(200,16,46,.12);
+    transform: translateY(-1px);
   }
 
   &.item-disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
-    background: #f8f9fa;
-    border-color: #dee2e6;
-    &:hover { border-color: #dee2e6; }
+    background: $surface-2;
+    border-color: $border;
+    transform: none;
+    box-shadow: none;
+    &:hover { border-color: $border; transform: none; box-shadow: none; }
   }
 }
 
 .item-dot {
-  font-size: 0.5rem;
-  color: #cbd5e1;
-  &.selected { color: #E8240C; }
+  font-size: 0.45rem;
+  color: $border;
+  transition: color $transition;
+  &.selected { color: $primary; }
 }
 
-.item-label { font-size: 0.9rem; font-weight: 500; }
-.item-id    { font-size: 0.75rem; }
+.item-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: $text;
+}
 
-/* ── Attribut rows ── */
+.item-id {
+  font-size: 0.72rem;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+  background: $surface-2;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid $border;
+}
+
+// ── Attribut rows ──────────────────────────────────────────────
 .attribut-row {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  background: $surface-2;
+  border: 1.5px solid $border;
+  border-radius: $radius-sm;
+  padding: 0.6rem 0.85rem;
+  transition: border-color $transition;
 
-  &:hover { border-color: #cbd5e1; }
+  &:hover { border-color: $border-hover; }
 }
 
-/* ── Segment selection cards ── */
+// ── Segment selection cards ────────────────────────────────────
 .segment-card {
-  padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 0.5rem;
-  background: #fff;
+  padding: 0.85rem 1.1rem;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color $transition, background $transition, box-shadow $transition;
+  box-shadow: $shadow-sm;
 
-  &:hover { border-color: #93c5fd; }
+  &:hover {
+    border-color: #60a5fa;
+    box-shadow: 0 4px 12px rgba(96,165,250,.12);
+  }
 
   &.selected {
-    border-color: #E8240C;
-    background: rgba(232,36,12,0.04);
+    border-color: $primary;
+    background: $primary-soft;
+    box-shadow: 0 4px 12px rgba(200,16,46,.1);
   }
 }
 
-/* ── Nouveau segment inline ── */
+// ── Nouveau segment ────────────────────────────────────────────
 .nouveau-segment-card {
-  border: 2px solid #bbf7d0;
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: #f0fdf4;
+  border: 1.5px solid #6ee7b7;
+  border-radius: $radius-md;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  box-shadow: $shadow-sm;
 }
 
 .sous-segment-inline {
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 0.4rem;
+  background: $surface-2;
+  border: 1.5px dashed $border;
+  border-radius: $radius-sm;
+}
+
+// ── Selection badge ────────────────────────────────────────────
+.selection-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  .badge {
+    font-size: 0.8rem;
+    padding: 0.45em 0.9em;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+}
+
+// ── Panel ──────────────────────────────────────────────────────
+.panel {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  padding: 1.5rem;
+  box-shadow: $shadow-sm;
+  margin-bottom: 1.25rem;
+}
+
+.panel-header {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid $border;
+  margin-bottom: 0.25rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: $text;
+
+  i { color: $primary; font-size: 1.05rem; }
+}
+
+// ── Breadcrumb modernisé ────────────────────────────────────────
+.breadcrumb {
+  background: $surface-2;
+  border: 1px solid $border;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  display: inline-flex;
+  gap: 0;
+  margin-bottom: 0;
+  box-shadow: $shadow-sm;
+
+  .breadcrumb-item {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    &::before { color: $border-hover; }
+
+    &.active {
+      color: $primary;
+      i { color: $primary; }
+    }
+
+    i { font-size: 0.85rem; }
+  }
+}
+
+// ── Badges modernisés ───────────────────────────────────────────
+.badge {
+  &.text-bg-primary   { background: $primary !important; }
+  &.text-bg-danger    { background: #dc2626 !important; }
+  &.text-bg-warning   { background: #f59e0b !important; }
+  &.text-bg-secondary { background: #475569 !important; }
+  &.text-bg-light     { background: $surface-2 !important; }
+
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+// ── Boutons d'action ────────────────────────────────────────────
+.btn-primary {
+  background: $primary;
+  border-color: $primary;
+  font-weight: 600;
+  border-radius: $radius-sm;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(200,16,46,.25);
+  transition: background $transition, box-shadow $transition, transform $transition;
+
+  &:hover:not(:disabled) {
+    background: darken(#C8102E, 8%);
+    border-color: darken(#C8102E, 8%);
+    box-shadow: 0 4px 14px rgba(200,16,46,.35);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-danger {
+  font-weight: 600;
+  border-radius: $radius-sm;
+  box-shadow: 0 2px 8px rgba(220,38,38,.2);
+  transition: box-shadow $transition, transform $transition;
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 4px 14px rgba(220,38,38,.3);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-warning {
+  font-weight: 600;
+  border-radius: $radius-sm;
+}
+
+.btn-outline-secondary {
+  border-radius: $radius-sm;
+  font-weight: 500;
+  color: $text-muted;
+  border-color: $border;
+
+  &:hover {
+    background: $surface-2;
+    border-color: $border-hover;
+    color: $text;
+  }
 }
