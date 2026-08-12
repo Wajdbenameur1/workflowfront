@@ -50,6 +50,7 @@ import { ValidationDemandesComponent } from './front/ValidateurStructure/validat
 // Shared front
 import { NouvelleDemandComponent } from './front/shared/nouvelle-demande/nouvelle-demande.component';
 import { MesDemandesComponent } from './front/shared/mes-demandes/mes-demandes.component';
+import { StatsDemandesComponent } from './front/shared/stats-demandes/stats-demandes.component';
 import { NouvelleDemandePmComponent } from './front/ProfileMetier/nouvelle-demande/nouvelle-demande-pm.component';
 import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-demandes-pm.component';
 import { ChatbotComponent } from './shared/chatbot/chatbot.component';
@@ -96,6 +97,7 @@ import { ChatbotComponent } from './shared/chatbot/chatbot.component';
     // Shared
     NouvelleDemandComponent,
     MesDemandesComponent,
+    StatsDemandesComponent,
     ChatbotComponent,
     // Pipes
     CountStatusPipe,

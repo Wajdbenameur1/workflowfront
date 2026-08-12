@@ -42,8 +42,9 @@ export class ChatbotService {
     const sid = sessionId || this.sessionId;
     const user = JSON.parse(sessionStorage.getItem('atj_user') || 'null');
     const userId = user?.id || null;
+    const userRole = user?.role || null;
 
-    return this.http.post<any>(this.baseUrl, { message, sessionId: sid, userId }).pipe(
+    return this.http.post<any>(this.baseUrl, { message, sessionId: sid, userId, userRole }).pipe(
       map(res => {
         this.sessionId = res.sessionId;
         localStorage.setItem('workflow-chat-session', res.sessionId);

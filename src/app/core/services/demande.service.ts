@@ -112,6 +112,34 @@ export class DemandeService {
     return this.http.get<Record<string, number>>(`${this.api}/stats/parties`);
   }
 
+  // ── Stats filtrées par userId (PROFIL_METIER) ─────────────────────
+  statsByMonthForUser(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/monthly/user/${userId}`);
+  }
+  statsByStatusForUser(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/status/user/${userId}`);
+  }
+  statsByTypeForUser(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/types/user/${userId}`);
+  }
+  statsByPartieForUser(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/parties/user/${userId}`);
+  }
+
+  // ── Stats filtrées par userId (VALIDATEUR_STRUCTURE) ──────────────
+  statsByMonthForValidateur(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/monthly/validateur/${userId}`);
+  }
+  statsByStatusForValidateur(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/status/validateur/${userId}`);
+  }
+  statsByTypeForValidateur(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/types/validateur/${userId}`);
+  }
+  statsByPartieForValidateur(userId: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/parties/validateur/${userId}`);
+  }
+
   // ── Référentiel ──────────────────────────────────────────────────
   getReferentiel(partie: PartieDemande): Observable<{ id: number; label: string; disabled?: boolean }[]> {
     return this.http.get<any[]>(`${this.refApi}/referentiel/${partie}s`).pipe(
@@ -152,7 +180,7 @@ export class DemandeService {
     return this.http.get<any[]>(`${this.refApi}/referentiel/tables`);
   }
 
-  migrateApprobateur(): Observable<string> {
-    return this.http.post(`${this.api}/migrate-approbateur`, {}, { responseType: 'text' });
+  statsMe(userId: number, role: string): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.api}/stats/me?userId=${userId}&role=${role}`);
   }
 }

@@ -1,0 +1,126 @@
+<div class="admin-shell" [class.dark-theme]="isDarkTheme">
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <a class="brand-mark" routerLink=".">
+        <div class="brand-logo-wrap"><img src="images/png/logoAttijari.png" alt="Attijari Bank" class="brand-logo-full"></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Menu</span>
+      <a class="nav-link" routerLink="/profilMetier/dashboard" *ngIf="user?.role === 'PROFIL_METIER'" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
+      </a>
+      <a class="nav-link" routerLink="/validateurStructure/dashboard" *ngIf="user?.role === 'VALIDATEUR_STRUCTURE'" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span><span class="nav-text">Tableau de bord</span>
+      </a>
+      <a class="nav-link active" routerLinkActive="active">
+        <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span><span class="nav-text">Statistiques</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <nav class="navbar admin-navbar navbar-expand bg-white" style="border-bottom:3px solid #E63020">
+      <div class="container-fluid px-3 px-lg-4">
+        <button class="sidebar-toggle me-3" (click)="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#E63020,#F5A800);display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-graph-up-arrow text-white fs-6"></i>
+          </div>
+          <div>
+            <div class="fw-bold" style="font-size:15px;line-height:1.2">{{ pageTitle }}</div>
+            <div class="text-muted" style="font-size:11px">{{ user?.prenom }} {{ user?.nom }} — {{ user?.role }}</div>
+          </div>
+        </div>
+        <div class="ms-auto">
+          <button class="icon-button" (click)="toggleTheme()">
+            <i class="bi" [class.bi-moon-stars]="!isDarkTheme" [class.bi-sun]="isDarkTheme"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div style="background:#f8f6f4;min-height:calc(100vh - 60px)" class="px-3 px-lg-4 py-4">
+
+      <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="height:60vh">
+        <div class="text-center">
+          <div class="spinner-border mb-3" style="width:48px;height:48px;color:#E63020"></div>
+          <div class="text-muted small">Chargement…</div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading">
+
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3" *ngFor="let kpi of kpis">
+            <div class="card border-0 shadow-sm" style="border-radius:16px;overflow:hidden">
+              <div style="height:4px;background:linear-gradient(90deg,{{kpi.color}},#F5A800)"></div>
+              <div class="p-3 d-flex align-items-center gap-3">
+                <div style="width:50px;height:50px;border-radius:14px;background:{{kpi.color}}15;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <i class="bi {{kpi.icon}} fs-4" [style.color]="kpi.color"></i>
+                </div>
+                <div>
+                  <div class="fw-bold" style="font-size:26px;line-height:1" [style.color]="kpi.color">{{ kpi.value }}</div>
+                  <div style="font-size:12px;color:#1A1A1A;font-weight:600">{{ kpi.label }}</div>
+                  <div style="font-size:11px;color:#6b7280">{{ kpi.desc }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bars -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:18px">
+          <div class="card-header bg-white border-bottom d-flex gap-2 align-items-center" style="border-radius:18px 18px 0 0">
+            <div style="width:34px;height:34px;border-radius:10px;background:#fdf0ee;display:flex;align-items:center;justify-content:center">
+              <i class="bi bi-bar-chart-fill" style="color:#E63020"></i>
+            </div>
+            <span class="fw-semibold">Répartition des demandes</span>
+            <span class="ms-auto badge rounded-pill text-white" style="background:#E63020">{{ (stats['total'] || 0) }} total</span>
+          </div>
+          <div class="card-body py-3 px-4">
+            <div *ngFor="let item of progressItems" class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span style="font-size:13px;font-weight:500;color:#1A1A1A">{{ item.label }}</span>
+                <div class="d-flex gap-2 align-items-center">
+                  <span style="font-size:13px;font-weight:600" [style.color]="item.color">{{ item.value }}</span>
+                  <span class="badge rounded-pill text-white" [style.background]="item.color" style="font-size:10px;min-width:36px">{{ item.percent }}%</span>
+                </div>
+              </div>
+              <div style="height:10px;border-radius:99px;background:#f0f0ec;overflow:hidden">
+                <div style="height:100%;border-radius:99px;transition:width .7s ease"
+                     [style.width.%]="item.percent"
+                     [style.background]="item.color"></div>
+              </div>
+            </div>
+            <div *ngIf="progressItems.length === 0" class="text-muted text-center py-3">Aucune donnée</div>
+          </div>
+        </div>
+
+        <!-- Message spécifique au rôle -->
+        <div class="alert border-0 rounded-3" style="background:linear-gradient(135deg,#fdf0ee,#fff8e7)">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-info-circle fs-4" style="color:#E63020"></i>
+            <div>
+              <div class="fw-semibold" style="color:#1A1A1A">Information</div>
+              <div class="small text-muted" *ngIf="user?.role === 'PROFIL_METIER'">
+                Ces statistiques concernent uniquement vos demandes soumises.
+              </div>
+              <div class="small text-muted" *ngIf="user?.role === 'VALIDATEUR_STRUCTURE'">
+                Ces statistiques concernent les demandes de vos profils métier supervisés.
+              </div>
+              <div class="small text-muted" *ngIf="user?.role === 'ADMIN_VERIFICATEUR'">
+                Ces statistiques concernent toutes les demandes du circuit de vérification.
+              </div>
+              <div class="small text-muted" *ngIf="user?.role === 'ADMIN_APPROBATEUR'">
+                Ces statistiques concernent l'ensemble des demandes de la plateforme.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+  </div>
+</div>

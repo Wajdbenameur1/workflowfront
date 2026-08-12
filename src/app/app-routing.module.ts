@@ -27,6 +27,7 @@ import { ProfileMetierDashboardComponent } from './front/ProfileMetier/dashboard
 import { ProfileMetierProfileComponent } from './front/ProfileMetier/profile/profile.component';
 import { NouvelleDemandePmComponent } from './front/ProfileMetier/nouvelle-demande/nouvelle-demande-pm.component';
 import { MesDemandesPmComponent } from './front/ProfileMetier/mes-demandes/mes-demandes-pm.component';
+import { StatsDemandesComponent } from './front/shared/stats-demandes/stats-demandes.component';
 
 import { ValidateurStructureDashboardComponent } from './front/ValidateurStructure/dashboard/dashboard.component';
 import { ValidateurStructureProfileComponent } from './front/ValidateurStructure/profile/profile.component';
@@ -89,6 +90,7 @@ const routes: Routes = [
       { path: 'profile',          component: ProfileMetierProfileComponent },
       { path: 'nouvelle-demande', component: NouvelleDemandePmComponent },
       { path: 'mes-demandes',     component: MesDemandesPmComponent },
+      { path: 'statistiques',     component: StatsDemandesComponent },
     ]
   },
 
@@ -104,6 +106,7 @@ const routes: Routes = [
       { path: 'nouvelle-demande',      component: NouvelleDemandVsComponent },
       { path: 'mes-demandes',          component: MesDemandesVsComponent },
       { path: 'validation-demandes',   component: ValidationDemandesComponent },
+      { path: 'statistiques',          component: StatsDemandesComponent },
     ]
   },
 

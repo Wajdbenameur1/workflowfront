@@ -96,7 +96,7 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
     );
     
     this.sub.add(
-      this.demandeService.statsByMonth().subscribe(monthlyStats => {
+      this.demandeService.statsByMonthForValidateur(this.user.id).subscribe(monthlyStats => {
         const entries = Object.entries(monthlyStats).map(([label, count]) => {
           const [month, yearShort] = label.split(' ');
           return {
@@ -128,17 +128,17 @@ export class ValidateurStructureDashboardComponent implements OnInit, OnDestroy 
     );
 
     this.sub.add(
-      this.demandeService.statsByStatus().subscribe(s =>
+      this.demandeService.statsByStatusForValidateur(this.user.id).subscribe(s =>
         this.statusDistribution = this.toDistribution(s, k => this.statusLabel(k), k => this.statusBarClass(k))
       )
     );
     this.sub.add(
-      this.demandeService.statsByType().subscribe(t =>
+      this.demandeService.statsByTypeForValidateur(this.user.id).subscribe(t =>
         this.typeDistribution = this.toDistribution(t, k => this.typeLabel(k), k => this.typeBarClass(k))
       )
     );
     this.sub.add(
-      this.demandeService.statsByPartie().subscribe(p =>
+      this.demandeService.statsByPartieForValidateur(this.user.id).subscribe(p =>
         this.partieDistribution = this.toDistribution(p, k => this.partieLabel(k), k => this.partieBarClass(k))
       )
     );
